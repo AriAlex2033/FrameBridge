@@ -1,14 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" fill="none">
  <defs>
   <linearGradient id="steel"><stop stop-color="#687483"/><stop offset=".1" stop-color="#d6dce4"/><stop offset=".46" stop-color="#c4cedd"/><stop offset=".97" stop-color="#9ba6b6"/><stop offset="1" stop-color="#58667c"/></linearGradient>
-  <linearGradient id="leg" x2="0" y2="1"><stop stop-color="#3b4c62"/><stop offset=".8" stop-color="#bfc8d5"/><stop offset="1" stop-color="#e0e5ef"/></linearGradient>
+
+ <linearGradient id="case" x2=".34" y2="1">
+  <stop stop-color="#444850"/><stop offset=".5" stop-color="#24272d"/><stop offset="1" stop-color="#16181c"/>
+ </linearGradient>
+ <linearGradient id="rim" x2=".95" y2=".5">
+  <stop stop-color="#292d34"/><stop offset=".48" stop-color="#3a3d42"/><stop offset="1" stop-color="#202329"/>
+ </linearGradient>
+ <linearGradient id="deck" x2="0" y2="1">
+  <stop stop-color="#36393f"/><stop offset=".09" stop-color="#26292e"/><stop offset="1" stop-color="#16191e"/>
+ </linearGradient>
+ <linearGradient id="sole" x2="0" y2="1">
+  <stop stop-color="#0b0d11"/><stop offset=".35" stop-color="#1f2125"/><stop offset=".95" stop-color="#484c52"/><stop offset="1" stop-color="#22262c"/>
+ </linearGradient>
+ <linearGradient id="keycap" x2=".15" y2="1">
+  <stop stop-color="#f0f4f5"/><stop offset=".22" stop-color="#b7bfc4"/><stop offset="1" stop-color="#7d878f"/>
+ </linearGradient>
+ <linearGradient id="knurl" x2=".82" y2="1">
+  <stop stop-color="#abb4be"/><stop offset=".28" stop-color="#3f4348"/><stop offset=".68" stop-color="#0d1014"/><stop offset="1" stop-color="#747983"/>
+ </linearGradient>
+ <g id="foot">
+  <rect x="3" y="290" width="33" height="14" fill="#121418"/>
+  <path d="M2 295h35l3 16v6H-1v-6Z" fill="url(#sole)" stroke="#0a0c10" stroke-width="1.2"/>
+  <path d="M0 311h39v5H0Z" fill="#181b20"/>
+  <path d="M0 311h39" stroke="#62666c"/>
+  <path d="M2 317h35v2H2Z" fill="#080a0e"/>
+ </g>
+ <g id="fastener">
+  <circle r="2.4" fill="#090c0f"/><circle r="1.68" fill="#44484d"/><path d="m-1 0h2m-1-1v2" stroke="#16181c" stroke-width=".72"/>
+ </g>
+ <g id="vents">
+  <rect width="50" height="16" rx="2" fill="#121418"/>
+  <path d="M3 2v12M6 2v12M9 2v12M12 2v12M15 2v12M18 2v12M21 2v12M24 2v12M27 2v12M30 2v12M33 2v12M36 2v12M39 2v12M42 2v12M45 2v12M48 2v12" stroke="#35393e" stroke-width="1.1"/>
+  <path d="M2 5h46M2 8h46M2 11h46" stroke="#1d2024" stroke-width=".7"/>
+ </g>
+ <g id="key">
+  <rect width="10.4" height="10.6" rx="1.4" fill="#0b0c0f" stroke="#40444a" stroke-width=".55"/>
+  <rect x="1.65" y="1.55" width="7.1" height="7" rx=".95" fill="url(#keycap)"/>
+  <path d="M2.1 13.6h5.6" stroke="#91979b" stroke-width="1.15"/>
+ </g>
+ <g id="six">
+  <use href="#key"/><use href="#key" x="15"/><use href="#key" x="30"/><use href="#key" x="45"/><use href="#key" x="60"/><use href="#key" x="75"/>
+ </g>
+ <g id="dial">
+  <circle r="9" fill="#0b0c10"/><circle r="7.6" fill="url(#knurl)"/>
+  <circle r="6.1" fill="url(#deck)" stroke="#111318" stroke-width=".6"/><path d="M0-5.4v3.8" stroke="#e5e8e8" stroke-width="1.2" stroke-linecap="round"/>
+ </g>
   <linearGradient id="sky" x2=".08" y2="1"><stop stop-color="#14267a"/><stop offset=".33" stop-color="#386fe0"/><stop offset=".7" stop-color="#51bfec"/><stop offset="1" stop-color="#ffc390"/></linearGradient>
   <linearGradient id="lake" x2=".1" y2="1"><stop stop-color="#c9faff"/><stop offset=".33" stop-color="#3fc8e3"/><stop offset="1" stop-color="#086ab7"/></linearGradient>
   <radialGradient id="sun"><stop stop-color="#fffeb9"/><stop offset=".28" stop-color="#ffbb83" stop-opacity=".95"/><stop offset="1" stop-color="#ffbb99" stop-opacity="0"/></radialGradient>
   <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c1c7e"/><stop offset=".48" stop-color="#096cf3"/><stop offset="1" stop-color="#19e4d8"/></linearGradient>
   <linearGradient id="wave" x2=".1" y2="1"><stop stop-color="#70fff7"/><stop offset=".64" stop-color="#216dec"/><stop offset="1" stop-color="#161c93"/></linearGradient>
   <radialGradient id="glow"><stop stop-color="#28476e" stop-opacity=".33"/><stop offset="1" stop-color="#637599" stop-opacity="0"/></radialGradient>
-  <clipPath id="lcd"><rect x="230" y="28" width="413" height="232" rx="4"/></clipPath>
+  <clipPath id="lcd"><rect x="230" y="28" width="413" height="232.3"/></clipPath>
   <clipPath id="mac"><rect x="41" y="155" width="299" height="190" rx="7"/></clipPath>
   <path id="pine" d="M0 0l-2 16 1-1-3 9h2l-4 9 2-1-4 10h4l-5 8H9L4 42h4l-4-10 2 1-4-9h2l-3-9 1 1Z"/>
   <g id="grove">
@@ -17,10 +62,33 @@
    <use href="#pine" transform="translate(45 24) scale(.65)"/><use href="#pine" transform="translate(52 12) scale(.85)"/>
   </g>
  </defs>
- <ellipse cx="454" cy="347" rx="215" ry="21" fill="url(#glow)"/>
- <path fill="url(#leg)" d="M404 260h65l5 67 32 12H367l32-12z"/><path fill="url(#steel)" d="M367 338h139v3q0 3-5 3H372q-5 0-5-3z"/>
- <rect x="218" y="16" width="437" height="259" rx="13" fill="#162436" stroke="url(#steel)" stroke-width="2.5"/>
- <rect x="220" y="18" width="433" height="255" rx="11" fill="#121a26"/>
+ <ellipse cx="442" cy="329" rx="230" ry="16" fill="url(#glow)"/>
+ <ellipse cx="603" cy="325" rx="51" ry="7" fill="url(#glow)"/>
+ <g transform="translate(208 6)">
+ <g id="broadcast-monitor">
+ <use href="#foot" x="40"/><use href="#foot" x="377"/>
+ <rect x=".55" y=".55" width="454.9" height="296.9" rx="2.1" fill="url(#case)" stroke="#0b0d11" stroke-width="1.1"/>
+ <rect x="2.3" y="2" width="451.4" height="263.2" rx="1.2" fill="url(#rim)" stroke="#4e535b" stroke-width=".85"/>
+ <path d="M3 2h450" stroke="#818994" stroke-width=".8"/>
+ <rect x="207" y="6.4" width="42" height="6.3" rx="2.1" fill="#111318"/>
+ <rect x="210" y="8" width="36" height="2.6" rx="1.2" fill="#dde2e2"/>
+ <path d="M17 17h423l-5 5H22L17 17Zm0 0v242l5-5V22Z" fill="#121518"/>
+ <path d="M440 17v242H17l5-5h413V22Z" fill="#42454a"/>
+ <rect x="19.8" y="19.8" width="417.4" height="236.7" rx=".5" fill="#050709"/>
+ <use href="#fastener" x="9" y="9"/><use href="#fastener" x="447" y="9"/>
+ <use href="#fastener" x="9" y="258"/><use href="#fastener" x="447" y="258"/>
+ <path d="M1 266h454v30H1Z" fill="url(#deck)"/>
+ <path d="M1 266h454M2 295h452" stroke="#090b0f" stroke-width="1.3"/>
+ <use href="#vents" x="18" y="273"/><use href="#vents" x="388" y="273"/>
+ <use href="#six" x="91" y="274"/><use href="#six" x="184" y="274"/>
+ <rect x="185.7" y="275.5" width="7" height="7" rx="1" fill="#8ad3f7"/>
+ <use href="#dial" transform="translate(293 281) rotate(-30)"/><use href="#dial" transform="translate(317 281) rotate(18)"/>
+ <use href="#dial" transform="translate(341 281) rotate(-4)"/>
+ <circle cx="368" cy="281" r="6.9" fill="#0d0e10" stroke="#606771" stroke-width=".7"/>
+ <path d="M366 278a3.8 3.8 0 1 0 4 0M368 276.4v4.4" stroke="#68eebb" stroke-width="1.25" stroke-linecap="round"/>
+ <circle cx="377" cy="274" r="1.6" fill="#62edba"/>
+</g>
+ </g>
  <g clip-path="url(#lcd)">
   <path fill="url(#sky)" d="M230 28h413v183H230z"/>
   <circle cx="505" cy="152" r="115" fill="url(#sun)"/><circle cx="505" cy="152" r="29" fill="#fff9dc"/>
@@ -40,7 +108,6 @@
   <g fill="#061933"><use href="#grove" transform="translate(565 195) scale(.95)"/><use href="#grove" transform="translate(610 153) scale(1.4)"/>
   <path d="M645 198l-71 34-24 19-28 10h126z"/><use href="#grove" transform="translate(351 159) scale(1.4)"/></g>
  </g>
- <circle cx="636" cy="266" r="1.7" fill="#58e4d3"/>
  <ellipse cx="201" cy="365" rx="204" ry="18" fill="url(#glow)"/>
  <rect x="32" y="146" width="317" height="211" fill="#101727" stroke="url(#steel)" stroke-width="2.8" rx="14"/>
  <g clip-path="url(#mac)">
