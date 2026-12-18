@@ -1,3 +1,38 @@
+**English** · [简体中文](#映桥的权限与本地数据)
+
+# Privacy and permissions
+
+FrameBridge processes video on your Mac and sends it to the output device through Blackmagic Desktop Video. It requires no account, uploads no frames or analytics and saves no captured images or videos. Check what is connected to SDI or HDMI, as receivers can display, forward or record the signal.
+
+## Screen capture
+
+- FrameBridge starts in Resolve mode with capture off and the device released. The built-in test pattern needs no screen recording access. **Closing the panel keeps active output running.**
+- Extend and Mirror require Screen & System Audio Recording permission. ScreenCaptureKit lists displays and captures the virtual display or chosen source, including visible windows, notifications, menu bar and pointer. Audio and microphone capture are disabled. If the virtual display cannot be matched normally, FrameBridge can capture its verified bounds in memory.
+- A pending mirror request can connect when access or hardware becomes available. Cancel it in the panel or menu bar menu to prevent output. Verify the monitor after changing sources in the app or macOS. Mirroring a phone display requires explicitly selecting it in FrameBridge.
+- FrameBridge observes Resolve, display changes and sleep events. Automatic switching may restore the extended desktop when Resolve quits. The app does not read Resolve projects.
+
+## Local settings
+
+| Location | Data |
+| --- | --- |
+| User preferences in `com.arimac.FrameBridge` | Language, panel position, first-run hints, frame rate, HiDPI, latency preference, color settings or ICC path, and arrangements keyed by display UUIDs. |
+| `~/Library/ColorSync/Profiles/FrameBridge/` | Generated ICC profiles. FrameBridge reads installed RGB profiles and assigns profiles only to its virtual display. |
+| macOS full-screen menu bar preference | Changing auto-hide affects all displays for this user and persists after quitting. Reloading the menu bar briefly hides it for this session. |
+
+Initial settings follow the system language and use 1080p24, HiDPI off, low latency on, Rec.709, Gamma 2.4 and D65. Automatic switching and mirror sources do not carry over to the next launch.
+
+## Stop and uninstall
+
+1. Restore your previous menu bar setting if needed. Before removing generated profiles, switch to the system default in color settings with the virtual display connected.
+2. Right-click the menu bar icon and quit FrameBridge. Revoke access in **System Settings → Privacy & Security → Screen & System Audio Recording**, then move the app to the Trash.
+3. Optionally run `defaults delete com.arimac.FrameBridge` after quitting to erase app preferences, including all saved arrangements. Remove generated `FB4_*.icc` files from the folder above only if unused elsewhere. Keep personal profiles and shared Desktop Video drivers.
+
+Redact notifications, paths and device identifiers before sharing anything on GitHub. See [Security](SECURITY.md) for private reports.
+
+---
+
+[English](#privacy-and-permissions) · **简体中文**
+
 # 映桥的权限与本地数据
 
 映桥在 Mac 上处理画面，借助 Blackmagic Desktop Video 将视频送到上屏卡。应用不要求账号，不上传画面或使用统计，不把采集帧保存为图片或视频。连接到 SDI 或 HDMI 的设备可以显示、转发或录制信号，请先确认接收端。

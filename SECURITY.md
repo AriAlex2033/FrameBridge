@@ -1,3 +1,20 @@
+**English** · [简体中文](#安全问题反馈)
+
+# Reporting a security issue
+
+**Stop output first** if FrameBridge shows a screen you did not select or you suspect a privacy issue. Right-click the menu bar icon and quit FrameBridge. Closing the panel leaves output running. If needed, revoke access under **System Settings → Privacy & Security → Screen & System Audio Recording**.
+
+1. Open the repository’s **Security** tab and choose **Report a vulnerability** if available.
+2. Otherwise, open an issue requesting a private contact channel. Keep details, reproduction code and attachments out of public issues, comments and pull requests.
+
+In private, include FrameBridge and macOS versions, hardware, connection, steps, expected behavior and impact. Use a test pattern or solid color instead of real footage. Omit personal paths, device identifiers and credentials.
+
+For routine display problems and feature requests, see [Contributing](CONTRIBUTING.md). For permissions and data storage, see [Privacy](PRIVACY.md).
+
+---
+
+[English](#reporting-a-security-issue) · **简体中文**
+
 # 安全问题反馈
 
 如果映桥输出了未选择的屏幕，或你怀疑画面、权限或本地数据被不当使用，请先停止输出。右键点击菜单栏图标并选择「退出映桥」。仅关闭面板会继续输出。必要时在 macOS「系统设置 → 隐私与安全性 → 屏幕与系统音频录制」中撤销映桥的权限。

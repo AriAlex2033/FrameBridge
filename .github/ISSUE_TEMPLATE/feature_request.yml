@@ -1,28 +1,30 @@
-name: 功能建议
-description: 提出新的使用场景或改进现有操作
+name: Feature request / 功能建议
+description: Suggest a new workflow or improvement. / 提出新的使用场景或改进现有操作
 title: "[建议] "
 body:
   - type: markdown
     attributes:
       value: |
+        This report is public. Use redacted examples. Omit private data, raw logs and device IDs. For unintended capture or security concerns, stop output and follow SECURITY.md.
+
         请先搜索相似建议。内容会公开，示例可使用测试图或虚构的项目名称。
         涉及安全或隐私漏洞时，请改看仓库根目录的 SECURITY.md。
   - type: textarea
     id: workflow
     attributes:
-      label: 当前怎样操作？哪一步遇到困难？
-      description: 请说明使用的模式、想完成的工作，以及目前的替代办法（如有）。
+      label: What is difficult today? / 当前怎样操作？哪一步遇到困难？
+      description: Describe your mode, goal and workaround. / 请说明使用的模式、想完成的工作，以及目前的替代办法（如有）。
     validations:
       required: true
   - type: textarea
     id: outcome
     attributes:
-      label: 希望怎样改进？
-      description: 举一个具体例子，说明如何触发、预期看到的结果，以及怎样判断改进有效。
+      label: What should change? / 希望怎样改进？
+      description: Give an example with steps and the expected result. / 举一个具体例子，说明如何触发、预期看到的结果，以及怎样判断改进有效。
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
-      label: 适用范围（可选）
-      description: 例如涉及哪些设备、帧率、系统版本或多屏排列，哪些现有行为需要保留。
+      label: Scope (optional) / 适用范围（可选）
+      description: List hardware, rates, macOS versions, display layout or behavior to preserve. / 例如涉及哪些设备、帧率、系统版本或多屏排列，哪些现有行为需要保留。

@@ -1,3 +1,38 @@
+**English** · [简体中文](#参与映桥)
+
+# Contributing to FrameBridge
+
+## Feedback
+
+Search existing issues, then choose **Bug report** or **Feature request**. Find the app version at the bottom of the **…** menu. For brief blackouts, note when they occur and hover over the measured frame rate to copy the counters before restarting output resets them.
+
+Use test patterns or redacted examples. Omit client footage, raw logs, display UUIDs, serial numbers and personal paths. Report unexpected capture or other vulnerabilities [privately](SECURITY.md).
+
+## Local checks
+
+On an Apple silicon Mac with macOS 26 or later and full Xcode, run these commands from the repository root.
+
+```sh
+Scripts/check.sh
+Scripts/build.sh
+```
+
+The checks compile the app and probe and run offline tests, including AppKit checks. They leave video output off. Quit other instances before opening the locally built, ad hoc signed `Releases/映桥.app`.
+
+Hardware tests need Desktop Video and an available UltraStudio Monitor 3G. Test patterns send a real signal and mirroring can expose notifications. Check that no recording or broadcast is in progress before following the [setup instructions](README.md). Offline results are welcome. Note any untested scenarios.
+
+## Pull requests
+
+- Focus on one issue. Explain the original behavior, steps to reproduce, changes and results. Add a regression test when possible.
+- For UI text, check `Sources/FrameBridge/Localization*.swift` and language tests. For permission prompts, check `Resources/*.lproj/InfoPlist.strings`.
+- Exclude builds, signing material and unredacted measurements. Document new dependencies, versions and licenses in the [third-party notes](Docs/第三方.md).
+
+Confirm that you can contribute under [GPL version 3](LICENSE). Preserve third-party copyright notices.
+
+---
+
+[English](#contributing-to-framebridge) · **简体中文**
+
 # 参与映桥
 
 ## 反馈与建议
@@ -17,7 +52,7 @@ Scripts/build.sh
 
 `check.sh` 运行独立测试并编译探针和应用，不启动视频输出。部分测试使用 AppKit。要试用构建结果，先退出其他映桥实例，再打开 `Releases/映桥.app`。本地构建默认使用临时签名。
 
-实机输出需要 Blackmagic Desktop Video 和空闲的 UltraStudio Monitor 3G。测试图会实际送出信号，镜像还会显示来源屏幕上的通知。先确认设备未用于录制或直播，再按 [README](README.md) 选择相关测试。没有硬件也可以提交离线结果，并注明未验证的场景。
+实机输出需要 Blackmagic Desktop Video 和空闲的 UltraStudio Monitor 3G。测试图会实际送出信号，镜像还会显示来源屏幕上的通知。先确认设备未用于录制或直播，再按 [README](README.zh-CN.md) 选择相关测试。没有硬件也可以提交离线结果，并注明未验证的场景。
 
 ## 提交改动
 
