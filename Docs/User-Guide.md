@@ -9,6 +9,8 @@
 
 Use an UltraStudio Monitor 3G as a second Mac desktop, show an existing display on a monitor, or give DaVinci Resolve exclusive use of the device. For a first test, you can send color bars without sharing any part of your desktop.
 
+<!-- guide:start -->
+
 ## Connect and install
 
 You need a Mac with Apple silicon running macOS 26 or later, Blackmagic Desktop Video, an UltraStudio Monitor 3G and a monitor that accepts 1080p over SDI or HDMI. FrameBridge sends SDR video only. Audio stays on the Mac’s selected audio output.
@@ -124,5 +126,7 @@ When reporting an issue, include the app version shown at the bottom of **…**,
 FrameBridge captures the virtual desktop or the display selected for mirroring. It processes frames locally without recording them to disk, uploading them or capturing audio. Equipment on the SDI or HDMI connection can display, record or relay the output. Check the receiving equipment before sharing a display.
 
 To uninstall, restore your preferred full-screen menu bar setting first. Choose **Quit FrameBridge**, revoke its screen recording permission in System Settings, then move the app to the Trash. App preferences and generated ICC profiles in `~/Library/ColorSync/Profiles/FrameBridge/` remain on disk. Check whether other apps or displays use a profile before removing it.
+
+<!-- guide:end -->
 
 [Back to project home](../README.md) · [Privacy and local data](PRIVACY.md) · [License](../LICENSE)

@@ -1,0 +1,21 @@
+name: Documentation
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify download buttons, bilingual PDFs and local links
+        run: python3 Scripts/check-release.py
+      - name: Check that both READMEs match the full guides
+        run: python3 Scripts/sync-guides.py --check
