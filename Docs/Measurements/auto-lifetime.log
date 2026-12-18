@@ -1,0 +1,22 @@
+  1.043 default resolve idle focusResolve=false busy=2 mode=32347073 pixel=76323130 own=0 frames=0 new=0 err=0 上屏卡已由其他应用使用
+  1.602 check auto idle focusResolve=false busy=2 mode=32347073 pixel=76323130 own=0 frames=0 new=0 err=0 上屏卡已由其他应用使用
+  6.402 check auto idle focusResolve=false busy=0 mode=32347073 pixel=76323130 own=0 frames=0 new=0 err=0 上屏卡已由其他应用使用
+ 13.843 event auto starting focusResolve=false busy=0 mode=32347073 pixel=76323130 own=0 frames=0 new=0 err=0 正在连接扩展屏
+ 14.279 check auto starting focusResolve=false busy=0 mode=32347073 pixel=76323130 own=0 frames=0 new=0 err=0 正在连接扩展屏
+ 15.078 check auto starting focusResolve=false busy=2 mode=32347073 pixel=32767579 own=1 frames=16 new=0 err=0 正在连接扩展屏
+ 15.664 event auto running focusResolve=false busy=2 mode=32347073 pixel=32767579 own=1 frames=30 new=2 err=0 扩展屏输出中
+ 16.135 check auto running focusResolve=false busy=2 mode=32347073 pixel=32767579 own=1 frames=41 new=12 err=0 扩展屏输出中
+ 25.045 event auto stopping focusResolve=false busy=2 mode=32347073 pixel=32767579 own=1 frames=255 new=214 err=0 正在释放上屏卡
+ 25.583 check auto stopping focusResolve=true busy=0 mode=32347073 pixel=32767579 own=1 frames=255 new=214 err=0 正在释放上屏卡
+ 27.114 event auto idle focusResolve=true busy=0 mode=32347073 pixel=32767579 own=1 frames=255 new=214 err=0 已为达芬奇留出上屏卡
+ 27.732 check auto idle focusResolve=true busy=0 mode=32347073 pixel=32767579 own=0 frames=255 new=214 err=0 已为达芬奇留出上屏卡
+ 41.154 check auto idle focusResolve=true busy=2 mode=32347073 pixel=76323130 own=0 frames=255 new=214 err=0 已为达芬奇留出上屏卡
+ 55.056 check auto idle focusResolve=false busy=0 mode=32347073 pixel=76323130 own=0 frames=255 new=214 err=0 上屏卡已由其他应用使用
+ 61.933 event auto starting focusResolve=false busy=0 mode=32347073 pixel=76323130 own=0 frames=255 new=214 err=0 正在连接扩展屏
+ 62.426 check auto starting focusResolve=false busy=0 mode=32347073 pixel=76323130 own=0 frames=255 new=214 err=0 正在连接扩展屏
+ 63.003 check auto starting focusResolve=false busy=2 mode=32347073 pixel=32767579 own=1 frames=12 new=0 err=0 正在连接扩展屏
+ 63.278 event auto running focusResolve=false busy=2 mode=32347073 pixel=32767579 own=1 frames=19 new=2 err=0 扩展屏输出中
+ 63.541 check auto running focusResolve=false busy=2 mode=32347073 pixel=32767579 own=1 frames=24 new=3 err=0 扩展屏输出中
+ 66.562 event auto stopping focusResolve=false busy=2 mode=32347073 pixel=32767579 own=1 frames=97 new=71 err=0 正在释放上屏卡
+ 69.656 finished auto stopping focusResolve=false busy=0 mode=32347073 pixel=32767579 own=0 frames=97 new=71 err=0 正在释放上屏卡
+desktop=true handoff=true resumed=true

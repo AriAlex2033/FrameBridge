@@ -1,0 +1,3 @@
+"CFBundleName" = "FrameBridge";
+"CFBundleDisplayName" = "FrameBridge";
+"NSScreenCaptureUsageDescription" = "O FrameBridge captura apenas a tela estendida que cria ou a tela que você escolhe espelhar. A imagem é enviada ao monitor local pelo UltraStudio.";

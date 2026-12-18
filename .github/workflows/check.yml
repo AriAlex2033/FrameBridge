@@ -1,0 +1,38 @@
+name: macOS checks
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Inspect Apple toolchain
+        run: |
+          echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          xcodebuild -version
+          xcrun swift --version
+          test "$(uname -m)" = arm64
+      - name: Check release files
+        run: |
+          for script in Scripts/*.sh; do bash -n "$script"; done
+          plutil -lint Info.plist Packaging/FrameBridge.entitlements
+          python3 Scripts/check-release.py
+      - name: Run offline regression tests
+        run: Scripts/check.sh
+      - name: Build and verify local archive
+        run: |
+          Scripts/build.sh
+          Scripts/package.sh
+          cd Releases
+          shasum -a 256 -c *-local.zip.sha256

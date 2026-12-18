@@ -1,0 +1,3 @@
+"CFBundleName" = "FrameBridge";
+"CFBundleDisplayName" = "FrameBridge";
+"NSScreenCaptureUsageDescription" = "FrameBridge가 생성한 확장 디스플레이 또는 사용자가 미러링 대상으로 선택한 디스플레이의 화면만 캡처하여 UltraStudio를 통해 로컬 모니터로 전송합니다.";

@@ -1,0 +1,18 @@
+before=3 permission=true
+start=0
+active=4 independent=true bounds=(2296.0, 1477.0, 1920.0, 1080.0) mainStable=true
+warmup late=1 dropped=2 skipped=9
+seconds=30.00157754169777 sent=1795 newSurfaces=1292 fail=0
+late=2 dropped=2 skipped=1
+ownScreenRemoved=true
+after=3 mainStable=true disable=0 busy=0
+PASS
+before=3 permission=true
+start=0
+active=4 independent=true bounds=(2296.0, 1477.0, 1920.0, 1080.0) mainStable=true
+warmup late=0 dropped=0 skipped=0
+seconds=12.000296916696243 sent=288 newSurfaces=270 fail=0
+late=0 dropped=0 skipped=0
+ownScreenRemoved=true
+after=3 mainStable=true disable=0 busy=0
+PASS

@@ -1,0 +1,3 @@
+"CFBundleName" = "映橋";
+"CFBundleDisplayName" = "映橋";
+"NSScreenCaptureUsageDescription" = "只擷取映橋建立的延伸顯示器畫面或您選擇鏡像輸出的畫面，並透過 UltraStudio 傳送至本機監視器。";

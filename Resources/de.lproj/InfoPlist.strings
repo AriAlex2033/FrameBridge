@@ -1,0 +1,3 @@
+"CFBundleName" = "FrameBridge";
+"CFBundleDisplayName" = "FrameBridge";
+"NSScreenCaptureUsageDescription" = "FrameBridge erfasst nur das von der App erstellte erweiterte Display oder das von dir zur Spiegelung ausgewählte Display. Das Bild wird über UltraStudio an deinen lokalen Monitor gesendet.";

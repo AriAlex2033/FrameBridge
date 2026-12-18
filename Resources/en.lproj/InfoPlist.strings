@@ -1,0 +1,3 @@
+"CFBundleName" = "FrameBridge";
+"CFBundleDisplayName" = "FrameBridge";
+"NSScreenCaptureUsageDescription" = "FrameBridge captures only the extended display it creates or the display you choose to mirror. It sends the video to your local monitor through UltraStudio.";

@@ -1,0 +1,49 @@
+name: 故障反馈
+description: 报告画面异常、切换失败、界面或退出问题
+title: "[故障] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。请勿上传完整日志、未遮挡的桌面、工程素材、设备序列号或显示器 UUID。
+        如果输出了未选择的屏幕或发现其他安全问题，请先停止输出，按仓库根目录的 SECURITY.md 私下反馈。
+  - type: input
+    id: versions
+    attributes:
+      label: 映桥和 macOS 版本
+      description: 在映桥面板右上角「…」底部查看版本。自行构建时可补充提交号。
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 发生时的模式
+      options:
+        - 扩展屏
+        - 镜像
+        - 达芬奇
+        - 随达芬奇启动和退出自动切换
+        - 测试图
+        - 未输出或与模式无关
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 发生经过
+      description: 从启动或切换前写起，说明做了什么、期待什么、实际发生什么。偶发问题可写大致频率和恢复方式。
+    validations:
+      required: true
+  - type: textarea
+    id: signal
+    attributes:
+      label: 输出环境（画面或连接问题）
+      description: 可填写 Mac 芯片、Desktop Video 版本、上屏卡型号、SDI 或 HDMI、输出帧率、HiDPI 和优先低延迟开关。涉及达芬奇时请补充其版本及当时是否在运行。
+  - type: textarea
+    id: counters
+    attributes:
+      label: 闪黑或卡顿时的观察（可选）
+      description: |
+        发生在启动、切换还是连续播放期间？监视器是否提示信号丢失？
+        若仍在扩展屏或镜像输出，请在重启输出前悬停面板实测帧率，抄下「迟到、丢帧、跳过」及启动丢帧数。无需发截图。

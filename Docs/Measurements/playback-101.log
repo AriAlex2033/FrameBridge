@@ -1,0 +1,155 @@
+映桥 1.0.1 开发与验证记录　2026-12-17 至 18
+UltraStudio Monitor 3G，1080p60，关闭优先低延迟（实时切换测试除外）。
+标记测试检查采集帧和上屏卡回执，未回采监视器画面。
+独立图样测试中，warmup 为启动阶段，seconds 后的各项为预热后的增量。
+只要一次驱动丢帧，整轮即标为 FAIL。记录中的 FAIL 均保留。
+trace-3 的首个异常为 slot=0、priorCount=0，对应预先排入的第一张画面。
+
+## 三帧启动，拆分转换线程前的对照 (baseline)
+mode preference normal
+rate=60 before=2 main=1 warmup=1s measure=40.0s
+independent=true id=325 mainStable=true
+mode 60 true true
+seconds=40.00 ticks=4780 drawnHz=119.50 received=2389 unique=2389 uniqueHz=59.73 duplicates=0 stale=0 invalid=0
+markToSinkMs min=0.99 mean=6.69 p50=8.94 p95=9.51 p99=9.73 max=17.75
+markToCallbackMs min=0.97 mean=6.66 p50=8.91 p95=9.48 p99=9.71 max=17.73
+callbackToSinkMs min=0.01 mean=0.03 p50=0.03 p95=0.06 p99=0.08 max=0.19
+uniqueGapMs min=10.32 mean=16.75 p50=16.66 p95=19.84 p99=20.95 max=33.76
+end depth 3 samples 2389 hz 60.02 late 0 dropped 0 skipped 0
+markToCompletionMs mean 65.53 p50 65.0 p95 70.0 max 78.39 ageWhenQueued 16.54 completion 48.98
+ownScreenRemoved=true mainStable=true after=2
+PASS
+
+## 拆分转换线程，三帧启动 (converted)
+mode preference normal
+rate=60 before=2 main=1 warmup=1s measure=75.0s
+independent=true id=326 mainStable=true
+mode 60 true true
+seconds=75.00 ticks=8971 drawnHz=119.61 received=4491 unique=4491 uniqueHz=59.88 duplicates=0 stale=0 invalid=0
+markToSinkMs min=1.33 mean=6.40 p50=4.52 p95=9.61 p99=9.82 max=17.44
+markToCallbackMs min=1.30 mean=6.36 p50=4.48 p95=9.57 p99=9.79 max=17.42
+callbackToSinkMs min=0.01 mean=0.04 p50=0.04 p95=0.07 p99=0.11 max=0.31
+uniqueGapMs min=10.81 mean=16.70 p50=16.67 p95=19.62 p99=20.44 max=34.43
+end depth 3 samples 4439 hz 59.99 late 0 dropped 0 skipped 0
+markToCompletionMs mean 60.42 p50 60.0 p95 68.0 max 71.89 ageWhenQueued 10.89 completion 49.53
+ownScreenRemoved=true mainStable=true after=2
+PASS
+
+## 双屏计时与实时切换 (signal)
+逐行配置 1080p60 · SDR 扩展屏输出中 raster 1920 1080 logical 1920 1080 hz 60.0 phone screens 0 independent true
+clock 1 depth 3 meanMs 66.34 late 0 dropped 0 skipped 0
+clock 2 depth 3 meanMs 66.36 late 0 dropped 0 skipped 0
+clock 3 depth 3 meanMs 65.47 late 0 dropped 0 skipped 0
+clock 4 depth 3 meanMs 64.97 late 0 dropped 0 skipped 0
+clock 5 depth 3 meanMs 63.98 late 0 dropped 0 skipped 0
+clock 6 depth 3 meanMs 63.97 late 0 dropped 0 skipped 0
+clock 7 depth 3 meanMs 64.22 late 0 dropped 0 skipped 0
+clock 8 depth 3 meanMs 64.21 late 0 dropped 0 skipped 0
+clock 9 depth 3 meanMs 64.48 late 0 dropped 0 skipped 0
+clock 10 depth 3 meanMs 64.54 late 0 dropped 0 skipped 0
+clock 11 depth 3 meanMs 64.42 late 0 dropped 0 skipped 0
+clock 12 depth 3 meanMs 64.42 late 0 dropped 0 skipped 0
+clock 13 depth 3 meanMs 59.05 late 0 dropped 0 skipped 0
+clock 14 depth 3 meanMs 55.01 late 0 dropped 0 skipped 0
+clock 15 depth 3 meanMs 55.50 late 0 dropped 0 skipped 0
+clock 16 depth 3 meanMs 56.47 late 0 dropped 0 skipped 0
+clock 17 depth 3 meanMs 56.22 late 0 dropped 0 skipped 0
+clock 18 depth 3 meanMs 56.44 late 0 dropped 0 skipped 0
+clock 19 depth 3 meanMs 56.65 late 0 dropped 0 skipped 0
+clock 20 depth 3 meanMs 57.08 late 0 dropped 0 skipped 0
+windows 2 fps 60.027024089953876 new 1239 late 0 dropped 0 skipped 0 depth 3 captureToDriverMs 61.63051712411276
+lowLatency false 本次输出 · 迟到 0 · 丢帧 0 · 跳过 0
+lowLatency true depth 2 continuedFrames 13
+lowLatency false depth 3 continuedFrames 12
+逐行配置 1080p60 · SDR 扩展屏 · HiDPI raster 1920 1080 logical 960 540 hz 60.0 phone screens 0 independent true
+逐行配置 1080p30 · SDR 扩展屏输出中 raster 1920 1080 logical 1920 1080 hz 30.0 phone screens 0 independent true
+display and SDI settings restored true PASS
+
+## 三帧启动，与编译并行 (desktop)
+screen=330 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=1 skipped=0 flushed=0
+seconds=15.01676691666944 sent=901 newSurfaces=856 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+FAIL
+
+## 三帧启动，单独运行 1 (idle-1)
+screen=331 independent=true lowLatency=false start=0 rate=60
+warmup depth=3 late=0 dropped=0 skipped=0 flushed=0
+seconds=5.0033214166760445 sent=300 newSurfaces=252 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+PASS
+
+## 三帧启动，单独运行 2 (idle-2)
+screen=332 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=1 skipped=0 flushed=0
+seconds=5.010752166679595 sent=300 newSurfaces=269 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+FAIL
+
+## 三帧启动，单独运行 3 (idle-3)
+screen=333 independent=true lowLatency=false start=0 rate=60
+warmup depth=3 late=0 dropped=0 skipped=0 flushed=0
+seconds=5.0082682083011605 sent=301 newSurfaces=281 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+PASS
+
+## 四帧启动，单独运行 1 (start-1)
+screen=334 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=1 skipped=0 flushed=0
+seconds=6.004413708287757 sent=360 newSurfaces=336 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+FAIL
+
+## 四帧启动，单独运行 2 (start-2)
+screen=335 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=0 skipped=0 flushed=0
+seconds=6.003388708340935 sent=361 newSurfaces=345 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+PASS
+
+## 四帧启动，单独运行 3 (start-3)
+screen=336 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=0 skipped=0 flushed=0
+seconds=6.004118999990169 sent=360 newSurfaces=326 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+PASS
+
+## 四帧启动，单独运行 4 (start-4)
+screen=337 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=1 skipped=0 flushed=0
+seconds=45.01190275000408 sent=2701 newSurfaces=2451 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+FAIL
+
+## 四帧启动，记录回执顺序 1 (trace-1)
+screen=338 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=0 skipped=0 flushed=0
+seconds=2.015757000015583 sent=121 newSurfaces=115 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+PASS
+
+## 四帧启动，记录回执顺序 2 (trace-2)
+screen=339 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=0 skipped=0 flushed=0
+seconds=2.0079262499930337 sent=120 newSurfaces=113 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+PASS
+
+## 四帧启动，记录回执顺序 3 (trace-3)
+event slot=0 result=2 priorCount=0 ageMs=27.81 version=2
+screen=340 independent=true lowLatency=false start=0 rate=60
+warmup depth=4 late=0 dropped=1 skipped=0 flushed=0
+seconds=2.0030092500383034 sent=120 newSurfaces=110 depth=3 fail=0
+late=0 dropped=0 skipped=0 flushed=0
+screensRestored=true disable=0 busy=0
+FAIL

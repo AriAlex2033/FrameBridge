@@ -1,0 +1,3 @@
+"CFBundleName" = "FrameBridge";
+"CFBundleDisplayName" = "FrameBridge";
+"NSScreenCaptureUsageDescription" = "FrameBridge acquisisce solo lo schermo esteso che crea o quello che scegli di duplicare. Invia le immagini al monitor locale tramite UltraStudio.";
