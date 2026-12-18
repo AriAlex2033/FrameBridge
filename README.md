@@ -1,65 +1,69 @@
-# 映桥 · FrameBridge
-
-**把 UltraStudio Monitor 3G 接成 Mac 的独立扩展屏，也能镜像指定屏幕。** 在菜单栏切换来源，或把上屏卡交还给 DaVinci Resolve。
-
-**1.0.7**　·　Apple Silicon　·　macOS 26+　·　1080p SDR　·　GPL-3.0-only
-
-[使用指南](Docs/使用指南.md) · [版本记录](CHANGELOG.md) · [权限与隐私](PRIVACY.md) · [问题反馈](CONTRIBUTING.md)
-
-<p>
-  <img src="Docs/Images/Panel.png" width="354" alt="扩展屏输出中的主面板">
-  <img src="Docs/Images/Resolve.png" width="354" alt="达芬奇模式下已释放上屏卡">
+<p align="center">
+  <a href="README.md"><img src="Docs/Images/en-active.svg" alt="English" width="116" height="34"></a>
+  <a href="README.zh-CN.md"><img src="Docs/Images/zh.svg" alt="简体中文" width="116" height="34"></a>
 </p>
 
-上图为使用固定示例数据渲染的 1.0.7 面板。两个状态分别表示映桥正在输出、上屏卡已释放。
+<p align="center"><img src="Design/Preview.png" width="88" alt=""></p>
+<h1 align="center">FrameBridge</h1>
+<p align="center"><strong>Turn a Blackmagic UltraStudio Monitor 3G into a second Mac desktop.</strong></p>
+<p align="center">
+  <a href="https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.7/FrameBridge-1.0.7-macOS-arm64.zip"><strong>↓ Download for Mac · 1.0.7</strong></a>　·　
+  <a href="Docs/User-Guide.md">User guide</a>　·　
+  <a href="https://github.com/AriAlex2033/FrameBridge/releases/tag/v1.0.7">Release notes</a>
+</p>
 
-## 接线与安装
+<p align="center">
+  <img src="Docs/Images/Panel.en.png" width="354" alt="Extend selected, showing an active desktop at 60 fps">
+  <img src="Docs/Images/Resolve.en.png" width="354" alt="Resolve selected, output device released">
+</p>
 
-\`\`\`text
-Apple 芯片 Mac ── Thunderbolt ── UltraStudio Monitor 3G ── SDI 或 HDMI ── 监视器
-\`\`\`
+Use the menu bar to move between an extended desktop, a mirror of a selected display and native DaVinci Resolve monitoring. For example, put a script on the SDI monitor while you edit on your Mac, then select **Resolve** to give the output device back to your grading session.
 
-1. 安装 [Blackmagic Desktop Video](https://www.blackmagicdesign.com/support/family/capture-and-playback)，连接设备，在 Desktop Video Setup 中确认能识别上屏卡。
-2. 从仓库的 **Releases** 页面下载对应版本的 macOS arm64 安装包和同名校验文件。核对发行说明中的签名与公证状态，解压后将「映桥.app」拖入「应用程序」。若暂时没有发行包，可按下文自行构建。
-3. 首次启动默认将设备留给达芬奇。确认设备空闲后，点「… → 测试图」检查监视器输入，再关闭测试图。
-4. 选择「扩展屏」，按系统提示允许屏幕录制。如 macOS 要求重启应用，请重开后再次选「扩展屏」。用「… → 排列显示器」调整屏幕位置。
+**Requirements** · Apple silicon Mac · macOS 26 or later · [Blackmagic Desktop Video](https://www.blackmagicdesign.com/support/family/capture-and-playback) · UltraStudio Monitor 3G
 
-## 选择工作模式
+The panels above show sample states rendered by FrameBridge. First launch starts in Resolve mode at 24 fps with the device free.
 
-| 操作 | 效果 |
+## Get a picture on the monitor
+
+1. **Connect the hardware.** Connect your Mac to the UltraStudio over Thunderbolt. Connect the UltraStudio’s SDI or HDMI output to your monitor. Install Desktop Video and check that Desktop Video Setup detects the device.
+2. **Install FrameBridge.** Download the [Apple-notarized arm64 ZIP](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.7/FrameBridge-1.0.7-macOS-arm64.zip), unzip it and drag the app to Applications. The app may appear as **映桥** in Finder. [Verify the download and follow the full setup guide](Docs/User-Guide.md).
+3. **Check the video path.** With the device free and the monitor set to the correct input, choose **… → Test Pattern**. Check for color bars and a moving cyan marker. Select **Resolve** to stop. The pattern needs no screen recording access.
+4. **Extend the desktop.** Click **Extend** and allow screen recording when macOS prompts you. If prompted to reopen, relaunch and select **Extend** again. Use **… → Arrange Displays…** to set the position, then drag a window across the matching edge of your Mac display.
+
+## Choose what goes on screen
+
+| Mode | What happens |
 | --- | --- |
-| 扩展屏 | 创建独立桌面，将窗口拖到监视器上使用。可以开启 960 × 540 HiDPI。 |
-| 镜像 | 从列表选择来源。画面包含该屏可见的窗口、指针和通知。 |
-| 达芬奇 | 停止映桥输出并释放上屏卡。专业调色请用达芬奇原生监看。 |
-| 随达芬奇启动和退出自动切换 | 从「…」启用。达芬奇启动时让出上屏卡，退出后恢复扩展屏。 |
+| **Extend** | Creates a separate desktop. Enable HiDPI to enlarge text and controls while keeping a 1920 × 1080 output. |
+| **Mirror** | Select one display. Its visible windows, notifications and pointer go to the monitor. Other aspect ratios are centered with black bars. |
+| **Resolve** | Stops the desktop feed, removes the virtual display and releases the device. Choose this before switching back to DaVinci Resolve for color-critical work. |
 
-**等待镜像时请核对屏幕名称。** 设备恢复或授权完成后，映桥会尝试输出所选屏幕。可在面板点「取消」，或右键菜单栏图标选择「取消等待镜像」。
+If mirroring is waiting for a device or permission, check the screen name before reconnecting. FrameBridge retries that source automatically. Use **Cancel** in the panel or **Cancel pending mirroring** in the menu bar's right-click menu to prevent it.
 
-关闭面板会保留菜单栏图标，输出仍会继续。要完全停止，请点「达芬奇」或右键选择「退出映桥」。手动开启「全屏时自动隐藏」会改变当前用户在所有显示器上的 macOS 全屏偏好，退出后仍然有效。
+**Switch automatically with Resolve** is available under **…**. FrameBridge releases the device when Resolve starts and restores an extended desktop after Resolve quits. Closing the panel keeps output running. Right-click the menu bar icon to quit.
 
-## 信号与色彩
+## Output and limitations
 
-<img src="Docs/Images/ColorOptions.png" width="354" alt="色彩设置示例，Rec.709、Gamma 2.4、D65">
+- **Video only.** 1080p SDR at 24, 30, 50, 59.94 or 60 fps. Default color settings are Rec. 709, gamma 2.4 and D65. [Configure color, measure delay and troubleshoot signals](Docs/User-Guide.md).
+- **Privacy.** FrameBridge processes frames on the Mac without recording audio, saving footage or sending it to a server. The SDI or HDMI receiver can record the signal. [Permissions and local data](PRIVACY.md).
+- **Full screen.** Changing **Automatically Hide in Full Screen** changes the macOS menu bar preference across displays for this user. The change persists after quitting.
+- **Occasional black flashes** have been reported even with **Prefer Low Latency** off. Try disabling it and hover over the measured frame rate to check the late, dropped and skipped counts. This issue remains open.
+- **Compatibility.** The virtual display uses private macOS interfaces. Recheck compatibility after system upgrades. Support is currently limited to the UltraStudio Monitor 3G.
 
-- 输出为 1920 × 1080 SDR，支持 24、30、50、59.94 和 60 fps。默认 24 fps，默认色彩为 Rec.709、Gamma 2.4、D65。
-- 本版只发送视频。应用在本机处理画面，不采集音频，不保存或上传画面。
-- 悬停实测帧率可看本次迟到、丢帧和跳过计数。若偶发闪黑或卡顿，可先关闭「优先低延迟」再观察。监视器是否闪黑仍需看实际画面。
-- 虚拟屏依赖非公开的 macOS 显示接口，升级系统后可能需要适配。当前支持范围为 UltraStudio Monitor 3G。详见[使用限制与测试记录](Docs/实测.md)。
+## Build from source
 
-## 本地构建
+Install full Xcode on an Apple silicon Mac. From the repository root, run the offline checks and build. No output hardware is required for these commands.
 
-使用完整 Xcode 和 Apple 芯片 Mac。在项目根目录运行以下命令。离线回归不要求连接视频设备。
-
-\`\`\`sh
+~~~sh
 python3 Scripts/check-release.py
 Scripts/check.sh
 Scripts/build.sh
-\`\`\`
+~~~
 
-本地应用位于 \`Releases/映桥.app\`，默认使用临时签名。维护者可查看[签名与发布流程](Docs/发布.md)和[实机验收表](Docs/验收.md)。
+The local build is at `Releases/映桥.app` and uses an ad hoc signature by default. The [release ZIP](https://github.com/AriAlex2033/FrameBridge/releases/tag/v1.0.7) uses Developer ID signing and Apple notarization.
 
-## 许可与反馈
+## License and support
 
-Copyright © 2026 AlexAri-Zhang Han Zheng。项目原创代码采用 [GNU GPL 第 3 版](LICENSE)。分发修改版时需要按许可向接收者提供对应源码。第三方声明见 [NOTICE](NOTICE.md) 与[依赖说明](Docs/第三方.md)。
+Copyright © 2026 AlexAri-Zhang Han Zheng. Original code is licensed under [GPL-3.0-only](LICENSE). See [third-party notices](NOTICE.md).
 
-[参与项目](CONTRIBUTING.md) · [报告安全问题](SECURITY.md) · [色彩验证](Docs/色彩与验证.md)
+[Report a problem](https://github.com/AriAlex2033/FrameBridge/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [简体中文](README.zh-CN.md)
