@@ -5,10 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        This report is public. Use redacted examples. Omit private data, raw logs and device IDs. For unintended capture or security concerns, stop output and follow SECURITY.md.
+        This report is public. Use redacted examples. Omit private data, raw logs and device IDs. For unintended capture or security concerns, stop output and follow .github/SECURITY.md.
 
         这里的内容会公开。请勿上传完整日志、未遮挡的桌面、工程素材、设备序列号或显示器 UUID。
-        如果输出了未选择的屏幕或发现其他安全问题，请先停止输出，按仓库根目录的 SECURITY.md 私下反馈。
+        如果输出了未选择的屏幕或发现其他安全问题，请先停止输出，按仓库中的 .github/SECURITY.md 私下反馈。
   - type: input
     id: versions
     attributes:

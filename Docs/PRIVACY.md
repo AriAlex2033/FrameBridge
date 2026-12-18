@@ -27,7 +27,7 @@ Initial settings follow the system language and use 1080p24, HiDPI off, low late
 2. Right-click the menu bar icon and quit FrameBridge. Revoke access in **System Settings → Privacy & Security → Screen & System Audio Recording**, then move the app to the Trash.
 3. Optionally run `defaults delete com.arimac.FrameBridge` after quitting to erase app preferences, including all saved arrangements. Remove generated `FB4_*.icc` files from the folder above only if unused elsewhere. Keep personal profiles and shared Desktop Video drivers.
 
-Redact notifications, paths and device identifiers before sharing anything on GitHub. See [Security](SECURITY.md) for private reports.
+Redact notifications, paths and device identifiers before sharing anything on GitHub. See [Security](../.github/SECURITY.md) for private reports.
 
 ---
 
@@ -61,4 +61,4 @@ Redact notifications, paths and device identifiers before sharing anything on Gi
 2. 右键点击菜单栏图标，选择「退出映桥」。在「系统设置 → 隐私与安全性 → 屏幕与系统音频录制」中关闭映桥权限，再将「映桥.app」移到废纸篓。
 3. 如需同时清除应用偏好，退出后在终端执行 `defaults delete com.arimac.FrameBridge`。这会重置上表中的应用偏好，包含所有已保存的排列。确认其他应用或显示器不再使用后，可移除上述目录中映桥生成的 `FB4_*.icc` 文件。请保留自己的描述文件和其他软件共用的 Desktop Video 驱动。
 
-主动提交到 GitHub 的反馈和附件由提交者选择。公开前请遮挡通知、文件路径和设备标识。疑似泄露请参阅[安全说明](SECURITY.md)。
+主动提交到 GitHub 的反馈和附件由提交者选择。公开前请遮挡通知、文件路径和设备标识。疑似泄露请参阅[安全说明](../.github/SECURITY.md)。

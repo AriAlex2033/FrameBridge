@@ -9,7 +9,7 @@
 
 In private, include FrameBridge and macOS versions, hardware, connection, steps, expected behavior and impact. Use a test pattern or solid color instead of real footage. Omit personal paths, device identifiers and credentials.
 
-For routine display problems and feature requests, see [Contributing](CONTRIBUTING.md). For permissions and data storage, see [Privacy](PRIVACY.md).
+For routine display problems and feature requests, see [Contributing](CONTRIBUTING.md). For permissions and data storage, see [Privacy](../Docs/PRIVACY.md).
 
 ---
 
@@ -26,4 +26,4 @@ For routine display problems and feature requests, see [Contributing](CONTRIBUTI
 
 私下报告时请说明受影响的映桥和 macOS 版本、设备与连接方式、触发条件、预期行为和影响范围。能用测试图或纯色窗口说明时，请勿发送真实桌面、项目文件、个人路径、设备标识或凭据。
 
-普通显示故障、卡顿和功能建议可使用[常规反馈流程](CONTRIBUTING.md)。权限与本地文件范围见[隐私说明](PRIVACY.md)。
+普通显示故障、卡顿和功能建议可使用[常规反馈流程](CONTRIBUTING.md)。权限与本地文件范围见[隐私说明](../Docs/PRIVACY.md)。

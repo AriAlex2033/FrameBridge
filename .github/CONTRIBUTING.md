@@ -19,15 +19,15 @@ Scripts/build.sh
 
 The checks compile the app and probe and run offline tests, including AppKit checks. They leave video output off. Quit other instances before opening the locally built, ad hoc signed `Releases/映桥.app`.
 
-Hardware tests need Desktop Video and an available UltraStudio Monitor 3G. Test patterns send a real signal and mirroring can expose notifications. Check that no recording or broadcast is in progress before following the [setup instructions](README.md). Offline results are welcome. Note any untested scenarios.
+Hardware tests need Desktop Video and an available UltraStudio Monitor 3G. Test patterns send a real signal and mirroring can expose notifications. Check that no recording or broadcast is in progress before following the [setup instructions](../README.md). Offline results are welcome. Note any untested scenarios.
 
 ## Pull requests
 
 - Focus on one issue. Explain the original behavior, steps to reproduce, changes and results. Add a regression test when possible.
 - For UI text, check `Sources/FrameBridge/Localization*.swift` and language tests. For permission prompts, check `Resources/*.lproj/InfoPlist.strings`.
-- Exclude builds, signing material and unredacted measurements. Document new dependencies, versions and licenses in the [third-party notes](Docs/第三方.md).
+- Exclude builds, signing material and unredacted measurements. Document new dependencies, versions and licenses in the [third-party notes](../Docs/第三方.md).
 
-Confirm that you can contribute under [GPL version 3](LICENSE). Preserve third-party copyright notices.
+Confirm that you can contribute under [GPL version 3](../LICENSE). Preserve third-party copyright notices.
 
 ---
 
@@ -52,12 +52,12 @@ Scripts/build.sh
 
 `check.sh` 运行独立测试并编译探针和应用，不启动视频输出。部分测试使用 AppKit。要试用构建结果，先退出其他映桥实例，再打开 `Releases/映桥.app`。本地构建默认使用临时签名。
 
-实机输出需要 Blackmagic Desktop Video 和空闲的 UltraStudio Monitor 3G。测试图会实际送出信号，镜像还会显示来源屏幕上的通知。先确认设备未用于录制或直播，再按 [README](README.zh-CN.md) 选择相关测试。没有硬件也可以提交离线结果，并注明未验证的场景。
+实机输出需要 Blackmagic Desktop Video 和空闲的 UltraStudio Monitor 3G。测试图会实际送出信号，镜像还会显示来源屏幕上的通知。先确认设备未用于录制或直播，再按 [README](../README.zh-CN.md) 选择相关测试。没有硬件也可以提交离线结果，并注明未验证的场景。
 
 ## 提交改动
 
 - 每个 PR 聚焦一个问题，说明复现步骤、改动前后差异和验证结果。修复故障时，尽量补充能覆盖原问题的测试。
 - 修改界面文案时，同步检查 `Sources/FrameBridge/Localization*.swift` 和相关语言测试。改动权限说明时检查 `Resources/*.lproj/InfoPlist.strings`。
-- 避免提交本机产物、签名证书、私钥或未脱敏的测量记录。新增依赖时注明来源、版本和许可，参见[第三方说明](Docs/第三方.md)。
+- 避免提交本机产物、签名证书、私钥或未脱敏的测量记录。新增依赖时注明来源、版本和许可，参见[第三方说明](../Docs/第三方.md)。
 
-提交代码前，请确认有权按本项目的 [GPL 第 3 版](LICENSE) 提交改动。第三方文件保留其原始版权声明。
+提交代码前，请确认有权按本项目的 [GPL 第 3 版](../LICENSE) 提交改动。第三方文件保留其原始版权声明。
