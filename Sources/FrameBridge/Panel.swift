@@ -223,6 +223,10 @@ struct Panel: View {
         menu.command(L10n.text("优先低延迟") + " · " + L10n.text("出现黑帧时请关闭"), checked: low) {
             controller.setLowLatency(!low)
         }.toolTip = L10n.text("50 fps 及以上减少一帧缓冲。画质不变，高负载下可能出现卡顿。")
+        let keep = controller.keepDesktop
+        menu.command(L10n.text("切换时保留扩展屏"), checked: keep) {
+            controller.setKeepDesktop(!keep)
+        }.toolTip = L10n.text("减少切换时的闪黑。未显示扩展屏时，指针和窗口仍可移入。")
         menu.command(L10n.text("全屏菜单栏") + "…", symbol: "menubar.rectangle") { page = .menuBar }
         menu.command(L10n.text("扩展屏 HiDPI（960 × 540）"), checked: hiDPI,
                      enabled: !transitioning && controller.selectedSource != .mirror) {

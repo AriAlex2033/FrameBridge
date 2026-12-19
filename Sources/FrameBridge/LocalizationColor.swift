@@ -87,16 +87,17 @@ extension L10n {
             "O macOS aplicou este perfil.",
             "macOS ha applicato questo profilo."
         ],
-        "开启扩展屏或镜像后同步到系统设置": [
-            "Extend or mirror a display to sync with System Settings.",
-            "啟用延伸顯示器或鏡像輸出後，將同步至「系統設定」。",
-            "画面の拡張またはミラーリングを開始すると、システム設定に反映されます。",
-            "화면 확장 또는 미러링을 시작하면 시스템 설정과 동기화됩니다.",
-            "Étendez ou recopiez un écran pour synchroniser le profil avec Réglages Système.",
-            "Amplía o duplica una pantalla para sincronizar el perfil con Ajustes del Sistema.",
-            "Zum Abgleich mit den Systemeinstellungen ein Display erweitern oder spiegeln.",
-            "Estenda ou espelhe uma tela para sincronizar o perfil com os Ajustes do Sistema.",
-            "Estendi o duplica uno schermo per sincronizzare il profilo con le Impostazioni di Sistema."
+        "开启扩展屏后同步到系统设置": [
+            "Extend to sync with System Settings.", "開啟延伸顯示器後同步至系統設定", "画面を拡張するとシステム設定と同期します。",
+            "화면 확장 시 시스템 설정과 동기화됩니다.", "Étendez l’écran pour synchroniser les réglages.",
+            "Amplía la pantalla para sincronizar los ajustes.", "Zum Synchronisieren die Anzeige erweitern.",
+            "Estenda a tela para sincronizar os ajustes.", "Estendi lo schermo per sincronizzare le impostazioni."
+        ],
+        "仅转换镜像输出，来源屏幕颜色不变": [
+            "Only the mirrored output is converted.", "僅轉換鏡像輸出，來源螢幕顏色不變", "ミラー出力の色のみ変換します。",
+            "미러링 출력 색상만 변환됩니다.", "Seule la sortie recopiée est convertie.",
+            "Solo se convierte la salida duplicada.", "Nur das Spiegelbild wird konvertiert.",
+            "Apenas a saída espelhada é convertida.", "Viene convertita solo l’uscita duplicata."
         ],
         "选择色彩空间即可自定 Gamma 和白点。": [
             "Choose a color space to adjust gamma and white point.",

@@ -5,7 +5,7 @@
 
 # FrameBridge user guide
 
-**Version 1.0.7** · [One-page quick start (PDF)](https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.7-en.pdf) · [Project home](../README.md) · [First picture](#get-your-first-picture) · [Display modes](#choose-a-display-mode) · [Troubleshooting](#troubleshooting)
+**Version 1.0.8** · [One-page quick start (PDF)](https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.8-en.pdf) · [Project home](../README.md) · [First picture](#get-your-first-picture) · [Display modes](#choose-a-display-mode) · [Troubleshooting](#troubleshooting)
 
 Use an UltraStudio Monitor 3G as a second Mac desktop, show an existing display on a monitor, or give DaVinci Resolve exclusive use of the device. For a first test, you can send color bars without sharing any part of your desktop.
 
@@ -17,16 +17,16 @@ You need a Mac with Apple silicon running macOS 26 or later, Blackmagic Desktop 
 
 1. Install [Blackmagic Desktop Video](https://www.blackmagicdesign.com/support/family/capture-and-playback). Connect the Mac to the UltraStudio with a Thunderbolt cable, then connect the UltraStudio to the monitor with SDI or HDMI. Select that input on the monitor.
 2. Open **Desktop Video Setup** and check that it lists the UltraStudio Monitor 3G. Close any other application using its video output before testing.
-3. [Download FrameBridge 1.0.7 for Mac](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.7/FrameBridge-1.0.7-macOS-arm64.zip). The app in this ZIP is signed with Developer ID and notarized by Apple.
+3. [Download FrameBridge 1.0.8 for Mac](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip). The app in this ZIP is signed with Developer ID and notarized by Apple.
 4. Quit any older copy of FrameBridge. Unzip the download, drag **映桥.app** to **Applications**, then open it there. Finder may show the localized name **FrameBridge**. If macOS cannot verify the developer, stop and check that you downloaded the official app package.
 
 <details>
 <summary>Optional · Verify the ZIP with SHA-256</summary>
 
-Download the [checksum file](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.7/FrameBridge-1.0.7-macOS-arm64.zip.sha256) and save it beside the ZIP. Open Terminal in that folder and run the command below. Look for `OK`. If verification fails, stop and download both files again before installing.
+Download the [checksum file](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip.sha256) and save it beside the ZIP. Open Terminal in that folder and run the command below. Look for `OK`. If verification fails, stop and download both files again before installing.
 
 ```sh
-shasum -a 256 -c FrameBridge-1.0.7-macOS-arm64.zip.sha256
+shasum -a 256 -c FrameBridge-1.0.8-macOS-arm64.zip.sha256
 ```
 
 </details>
@@ -54,11 +54,13 @@ Click a mode or drag the selector and release it over the mode you want. To canc
 | --- | --- | --- |
 | **Extend** | FrameBridge creates an independent desktop. | Keep controls on the Mac and move a video window to the monitor. |
 | **Mirror** | A menu asks which display to send. The status line shows the source name. | Show the same content on both screens. |
-| **Resolve** | FrameBridge stops sending video, removes its virtual display and releases the UltraStudio. | Return to native monitoring in DaVinci Resolve or stop output. |
+| **Resolve** | FrameBridge releases the UltraStudio and, by default, removes its virtual display. | Return to native monitoring in DaVinci Resolve or stop output. |
 
 **Extend.** FrameBridge saves the relative position of the virtual desktop for each combination of connected displays. To make text and controls larger, choose **… → HiDPI for Extended Display (960 × 540)**. The desktop uses 960 × 540 logical points at 2× scale. The signal remains 1920 × 1080. Enabling or disabling HiDPI reconnects the desktop and may move windows. Switch from Mirror to Extend first.
 
-**Mirror.** Check the display name and dismiss private notifications before selecting it. The monitor shows visible windows, the pointer and notifications. FrameBridge preserves the source aspect ratio and adds black bars if needed. You can also change the mirroring assignment of **映桥 · FrameBridge** in macOS Displays settings. To mirror a phone display provided by More Display, explicitly select it in FrameBridge’s **Mirror** menu.
+**Mirror.** Check the display name and dismiss private notifications before selecting it. The monitor shows visible windows, the pointer and notifications. FrameBridge preserves the source aspect ratio and adds black bars if needed. The Mirror menu captures the selected screen directly without creating a virtual display or joining a system mirror group. While Extend is active, you can also change the mirroring assignment of **映桥 · FrameBridge** in macOS Displays settings. To mirror a phone display provided by More Display, explicitly select it in FrameBridge’s **Mirror** menu.
+
+**If another display goes black briefly during a switch**, enable **… → Keep extended desktop between modes** and use Extend once. Mirror and Resolve can then reuse the same desktop when you switch back. The pointer and windows can still enter that desktop while it is out of view. This option is off by default. Turn it off, put your Mac to sleep or quit FrameBridge to remove an idle desktop. Adding, removing or changing a display mode can still cause a brief interruption.
 
 > **Waiting to mirror** means the selected display may go live when the device or permission becomes available. Click **Cancel** in the panel or right-click the menu bar icon and choose **Cancel pending mirroring** to prevent that. If the source disconnects, select it again after reconnecting.
 
@@ -90,7 +92,7 @@ Hover over **1080p SDR** at the bottom left to check the driver’s reported for
 2. Choose **Color Space** first. FrameBridge loads its suggested **Gamma** and **White Point**, which you can then adjust. Alternatively, choose an installed RGB ICC profile under **Profile**.
 3. Match the monitor’s input range, gamut, gamma and white point. The default is **Rec.709 · Gamma 2.4 · D65** with 8-bit video-range Y′CbCr 4:2:2 output. Click **Reset 709** to return to these color settings.
 
-When the virtual display is active, its profile syncs with macOS Displays settings. FrameBridge only assigns a profile to its own display and saves changes made while it is disconnected. The test pattern bypasses desktop color management.
+Direct mirroring applies the selected profile to the output only and leaves the source unchanged. The default system profile for direct mirroring is sRGB. During Extend, the virtual display profile syncs with macOS Displays settings. FrameBridge only assigns a profile to its own display and saves changes made while it is disconnected. The test pattern bypasses desktop color management.
 
 ## Check motion and latency
 
@@ -115,7 +117,7 @@ These counters also work with **Test Pattern**. They reset when output restarts.
 | **No device detected** | Check the Thunderbolt cable and Desktop Video Setup. Reopen FrameBridge after installing the driver, then choose **… → Refresh Device Status**. |
 | **Test Pattern works, desktop stays blank** | Check screen recording permission, reopen FrameBridge and select **Extend** or reselect the mirror source. |
 | **No signal at higher rates** | Try **1080p24**. Check the selected monitor input and supported formats. For high-rate SDI, check Level A support. |
-| **Occasional black flashes or stutter** | Turn off **Prefer Low Latency** and repeat the same playback. Flashes can still occur in 1.0.7. Note the frame rate, cable type, monitor format and session counters. The counters alone cannot confirm what appeared on the monitor. |
+| **Occasional black flashes or stutter** | Turn off **Prefer Low Latency** and repeat the same playback. Playback flashes may still occur. Note the frame rate, cable type, monitor format and session counters. The counters alone cannot confirm what appeared on the monitor. |
 | **Resolve cannot initialize video output** | Click **Resolve** in FrameBridge, wait for release and return to Resolve. If needed, save your work and reopen the project. |
 | **Extend fails after a macOS upgrade** | FrameBridge uses a nonpublic virtual display interface. Check for a compatible release and include the macOS version in any report. |
 

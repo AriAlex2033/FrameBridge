@@ -63,6 +63,7 @@ private actor Card {
     @Published private(set) var desktopFPS: Double = 0
     @Published private(set) var fps: Double = 24
     @Published private(set) var hiDPI = false
+    @Published private(set) var keepDesktop = false
     @Published private(set) var lowLatency = true
     @Published private(set) var bufferDepth = 0
     @Published private(set) var timing = false
@@ -131,6 +132,8 @@ private actor Card {
         let stored = defaults.double(forKey:"outputFPS")
         if [24,30,50,59.94,60].contains(stored) { fps = stored }
         hiDPI = defaults.bool(forKey: "extensionHiDPI")
+        keepDesktop = defaults.bool(forKey: "keepDesktop")
+        source.keepDesktop = keepDesktop
         lowLatency = defaults.object(forKey: "lowLatency") as? Bool ?? true
         fbSetLowLatency(lowLatency)
         route.resolveRunning = resolve != nil
@@ -142,8 +145,9 @@ private actor Card {
             if self.phase == .running { self.describeInput() }
         }
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
-            .receive(on: RunLoop.main).sink { [weak self] _ in
-                self?.outputs = MirrorTarget.screens
+            .debounce(for: .milliseconds(120), scheduler: RunLoop.main).sink { [weak self] _ in
+                let screens = MirrorTarget.screens
+                if self?.outputs != screens { self?.outputs = screens }
             }.store(in: &subscriptions)
         let workspace = NSWorkspace.shared.notificationCenter
         let names: [Notification.Name] = [
@@ -228,6 +232,14 @@ private actor Card {
         clockError = nil
     }
 
+    func setKeepDesktop(_ enabled: Bool) {
+        guard !quitting, enabled != keepDesktop else { return }
+        keepDesktop = enabled
+        color.defaults.set(enabled, forKey: "keepDesktop")
+        source.keepDesktop = enabled
+        if !enabled { Task { await source.discardParked() } }
+    }
+
     func setLowLatency(_ enabled: Bool) {
         guard !quitting, enabled != lowLatency else { return }
         lowLatency = enabled
@@ -243,8 +255,9 @@ private actor Card {
     }
 
     func mirror(_ target: MirrorTarget) {
-        outputs = MirrorTarget.screens
-        guard outputs.contains(target) else { return }
+        // Revalidate the original UUID, including if the menu stayed open
+        // during a hot plug. Avoid rebuilding NSScreen labels on click.
+        guard outputs.contains(target), target.available else { return }
         choose(.desktop, input: target.id)
     }
 
@@ -256,12 +269,16 @@ private actor Card {
     private func choose(_ mode: Mode, input: CGDirectDisplayID?) {
         guard !quitting else { return }
         let next = input ?? 0
+        if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { source.reserveAnimation() }
         if mode != .resolve, activeFeed == .desktop, phase == .running {
             guard source.configureMirror(next) else {
                 show(.running, "切换失败，保留当前画面", "所选显示器不可用，请在系统设置中检查连接。")
                 return
             }
             if next == mirrorID { describeInput() }
+            else {
+                show(.running, next == 0 ? "正在连接扩展屏" : "正在连接镜像", "等待视频输出设备就绪。")
+            }
         }
         if next != 0 || mode == .resolve { stopClock() }
         rememberInput(next)
@@ -352,7 +369,11 @@ private actor Card {
         stopClock(resume: resumeTest)
         signal = nil
         missingReports = 0
-        guard activeFeed != .off else { return }
+        let keep = keepDesktop && !route.sleeping && !quitting && failureText == nil
+        guard activeFeed != .off else {
+            if !keep { await source.discardParked() }
+            return
+        }
         show(.stopping,"正在释放上屏卡","正在移除映桥扩展屏。")
         activeFeed = .off
         measuredFPS = 0
@@ -368,7 +389,7 @@ private actor Card {
             closePanel?()
             _ = resolve?.activate(options: [])
         }
-        await source.stop()
+        await source.stop(keepScreen: keep && hr == 0)
         if hr != 0 { resolveRequested = false; failureText = "设备停止时返回 \(hex(hr))，请刷新状态。" }
     }
 
@@ -383,7 +404,7 @@ private actor Card {
     private func apply(_ ticket: Int) async {
         let target = route.feed
         let outputRate = rate
-        if activeFeed != target || activeRate != outputRate ||
+        if route.sleeping || activeFeed != target || activeRate != outputRate ||
             (target == .desktop && activeHiDPI != hiDPI) || failureText != nil || quitting {
             await stop(resumeTest: target == .desktop && requestedInput == 0 && !quitting && failureText == nil)
         }

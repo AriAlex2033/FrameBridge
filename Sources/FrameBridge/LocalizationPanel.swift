@@ -11,6 +11,23 @@ extension L10n {
             "FrameBridge", "映橋", "FrameBridge", "FrameBridge",
             "FrameBridge", "FrameBridge", "FrameBridge", "FrameBridge", "FrameBridge"
         ],
+        "切换时保留扩展屏": [
+            "Keep extended desktop between modes", "切換時保留延伸顯示器",
+            "切り替え時に拡張画面を維持", "모드 전환 시 확장 화면 유지",
+            "Conserver le bureau étendu entre les modes", "Conservar el escritorio ampliado al cambiar",
+            "Erweiterten Schreibtisch beim Wechsel behalten", "Manter a tela estendida ao alternar", "Mantieni la scrivania estesa al cambio di modalità"
+        ],
+        "减少切换时的闪黑。未显示扩展屏时，指针和窗口仍可移入。": [
+            "Reduce black flashes. The pointer and windows can still enter the hidden desktop.",
+            "減少切換時的閃黑。指標和視窗仍可移入未顯示的延伸桌面。",
+            "暗転を軽減します。非表示の拡張画面にもポインタとウインドウを移動できます。",
+            "화면 깜박임을 줄입니다. 숨겨진 화면에도 포인터와 창이 이동할 수 있습니다.",
+            "Réduit les écrans noirs. Le pointeur et les fenêtres peuvent toujours entrer sur le bureau masqué.",
+            "Reduce los parpadeos. El puntero y las ventanas pueden entrar en el escritorio oculto.",
+            "Reduziert Schwarzblenden. Zeiger und Fenster können weiterhin auf den ausgeblendeten Schreibtisch gelangen.",
+            "Reduz flashes pretos. O cursor e as janelas ainda podem entrar na tela oculta.",
+            "Riduce i lampi neri. Il puntatore e le finestre possono ancora entrare nella scrivania nascosta."
+        ],
         "开发版": [
             "Development", "開發版", "開発版", "개발 버전",
             "Version de développement",

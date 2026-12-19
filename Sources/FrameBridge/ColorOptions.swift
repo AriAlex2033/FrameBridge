@@ -75,10 +75,12 @@ struct ColorOptions: View {
                     Label(L10n.text("正在同步系统描述文件…"), systemImage: "arrow.triangle.2.circlepath")
                 } else {
                     Text(profileName).fontWeight(.medium).foregroundStyle(ink)
-                    if color.activeName != nil {
+                    if color.mirrorSpace != nil {
+                        Label(L10n.text("仅转换镜像输出，来源屏幕颜色不变"), systemImage: "rectangle.on.rectangle")
+                    } else if color.activeName != nil {
                         Label(L10n.text("系统已应用此描述文件"), systemImage: "checkmark.circle.fill")
                     } else {
-                        Text(L10n.text("开启扩展屏或镜像后同步到系统设置"))
+                        Text(L10n.text("开启扩展屏后同步到系统设置"))
                     }
                 }
                 if spec == nil {

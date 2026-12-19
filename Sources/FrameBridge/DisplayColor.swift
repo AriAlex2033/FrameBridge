@@ -132,10 +132,36 @@ struct ColorFailure: LocalizedError {
         defaults.set(try? JSONEncoder().encode(next), forKey: Self.key)
     }
 
+    // Direct mirrors have no ColorSync display of their own. Convert the
+    // output pixels to the selected ICC, never assign it to the source Mac.
+    @Published private(set) var mirrorSpace: CGColorSpace?
+
+    private func outputSpace(_ next: ColorChoice) throws -> CGColorSpace {
+        if let url = try next.file() {
+            guard let space = CGColorSpace(iccData: try Data(contentsOf: url) as CFData),
+                  space.model == .rgb else { throw ColorFailure("该 RGB 描述文件已不可用，请重新选择。") }
+            return space
+        }
+        // The virtual display factory profile uses Rec.709 primaries and sRGB TRC.
+        return CGColorSpace(name: CGColorSpace.sRGB)!
+    }
+
+    func beginMirror() throws {
+        mirrorSpace = try outputSpace(choice)
+        error = nil
+        revision &+= 1
+    }
+
+    func endMirror() { if mirrorSpace != nil { mirrorSpace = nil } }
+
     func select(_ next: ColorChoice) {
         error = nil
         do {
             if let display { try request(next, on: display) }
+            else if mirrorSpace != nil {
+                mirrorSpace = try outputSpace(next)
+                revision &+= 1
+            }
             save(next)
         } catch { self.error = error.localizedDescription }
     }

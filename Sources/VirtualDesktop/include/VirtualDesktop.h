@@ -5,7 +5,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// A 1920 × 1080 SDR desktop. Retain this object until capture ends.
-NS_SWIFT_UI_ACTOR
+/// Construct off the UI thread. After construction, serialize all mutations
+/// with capture startup and teardown. The descriptor delivers events on main.
 @interface FBVirtualDesktop : NSObject
 - (instancetype)init NS_UNAVAILABLE;
 - (nullable instancetype)initWithRefreshRate:(double)hz error:(NSError **)error;

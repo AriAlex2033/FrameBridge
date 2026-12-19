@@ -139,7 +139,7 @@ BOOL FBProfileIsActive(CGDirectDisplayID screen, NSURL *url) {
 - (nullable instancetype)initWithRefreshRate:(double)hz hiDPI:(BOOL)hiDPI error:(NSError **)error {
     self = [super init];
     if (!self) return nil;
-    if (!NSThread.isMainThread || !isfinite(hz) || hz < 1 || hz > 120)
+    if (!isfinite(hz) || hz < 1 || hz > 120)
         return FBFailure(error, @"无法使用所选刷新率创建扩展屏。");
     _primary = CGMainDisplayID();
     if (!_primary || CGDisplayIsActive(_primary) != 1)

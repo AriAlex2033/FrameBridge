@@ -19,13 +19,20 @@ final class DesktopSource {
     let color: DisplayColor
     var onInput: ((CGDirectDisplayID) -> Void)?
     private var current: DesktopRun?
+    private let pool = DesktopPool()
+    var keepDesktop: Bool {
+        get { pool.enabled }
+        set { pool.enabled = newValue }
+    }
+    func reserveAnimation() { pool.allowAnimation() }
+    func discardParked() async { await pool.discard() }
     init(color: DisplayColor? = nil) { self.color = color ?? DisplayColor() }
 
     func configureMirror(_ id: CGDirectDisplayID) -> Bool {
-        guard let run = current, let screen = run.screen, let selection = MirrorSelection(id) else { return false }
-        if run.isCapturing(selection, on: screen) { return true }
-        run.arrangement.observe(screen, force: true)
-        guard screen.configureMirror(selection.nativeID) else { return false }
+        guard let run = current, let selection = MirrorSelection(id) else { return false }
+        if run.isCapturing(selection) { return true }
+        // Never run a Quartz transaction from a button or menu handler.
+        // The monitor serializes switches and the latest request wins.
         run.request(selection)
         return true
     }
@@ -45,28 +52,15 @@ final class DesktopSource {
             throw CaptureFailure("所选镜像来源不可用，请重新选择。")
         }
         let previous = current
-        let run = DesktopRun(color: color)
+        let run = DesktopRun(color: color, pool: pool, fps: fps, hiDPI: hiDPI)
         run.request(selection)
         current = run
         await previous?.close()
         do {
             try check(run)
-            let screen: FBVirtualDesktop
-            run.arrangement.willAttach()
-            do { screen = try FBVirtualDesktop(refreshRate: fps, hiDPI: hiDPI) }
-            catch {
-                try await Task.sleep(for: .milliseconds(500))
-                try check(run)
-                run.arrangement.willAttach()
-                screen = try FBVirtualDesktop(refreshRate: fps, hiDPI: hiDPI)
-            }
-            run.screen = screen
-            try await waitForScreen(screen, in: run, hiDPI: hiDPI)
-            try await color.attach(screen)
-            try check(run)
             // WindowServer and SCStream can both stall other video callbacks
             // during startup. Wait for a validated image before acquiring the card.
-            try await reconnect(run, screen, fps, onFrame, holdFrames: true)
+            try await reconnect(run, fps, onFrame, holdFrames: true)
             try check(run)
             guard let output = run.output, output.valid else {
                 throw CaptureFailure("等待视频输出期间显示器发生变化，请重新连接。")
@@ -81,17 +75,15 @@ final class DesktopSource {
             run.monitor = Task { [weak self, weak run] in
                 while !Task.isCancelled {
                     do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
-                    guard let self, let run, self.current === run, let desktop = run.screen else { return }
+                    guard let self, let run, self.current === run else { return }
                     do {
-                        run.arrangement.observe(desktop)
-                        if !desktop.ready || run.output?.valid != true || run.shouldRetryStream {
-                            try await self.reconnect(run, desktop, fps, onFrame)
-                            continue
+                        if let desktop = run.screen {
+                            await run.arrangement.observe(desktop)
+                            if desktop.ready, run.output?.valid == true,
+                               try self.color.checkProfile(on: desktop) == nil { continue }
                         }
-                        let profile = try self.color.checkProfile(on: desktop)
-                        if profile == nil { continue }
-                        if run.revision != self.color.revision {
-                            try await self.reconnect(run, desktop, fps, onFrame)
+                        if run.output?.valid != true || run.shouldRetryStream || run.revision != self.color.revision {
+                            try await self.reconnect(run, fps, onFrame)
                         }
                     } catch {
                         guard !Task.isCancelled, self.current === run else { return }
@@ -119,7 +111,7 @@ final class DesktopSource {
         var stable = false
         for _ in 0..<60 {
             try check(run)
-            if try run.prepare(screen) {
+            if await run.prepare(screen) {
                 // A cached mirror transaction can arrive after the display
                 // first goes online. Wait for two consecutive matches.
                 if !stable {
@@ -128,8 +120,8 @@ final class DesktopSource {
                     continue
                 }
                 // Changing the origin of a mirror sink silently unmirrors it.
-                run.arrangement.didAttach(screen)
-                run.arrangement.observe(screen, force: true)
+                await run.arrangement.didAttach(screen)
+                await run.arrangement.observe(screen, force: true)
                 return
             }
             stable = false
@@ -141,24 +133,52 @@ final class DesktopSource {
         throw CaptureFailure("映桥显示器尚未就绪，请检查所选显示器是否仍在线。")
     }
 
-    // Topology changes invalidate SCDisplay objects. Keep DeckLink and the
-    // virtual display alive, drain only the obsolete stream, then rediscover
-    // the exact display currently mapped to the sink. Never guess the source.
-    private func reconnect(_ run: DesktopRun, _ screen: FBVirtualDesktop, _ fps: Double,
-                           _ onFrame: @escaping FrameSink, holdFrames: Bool = false) async throws {
-        let until = ProcessInfo.processInfo.systemUptime + 5
+    // Drain the old stream before releasing its screen. Keep the card clock
+    // alive across changes. A mirror requires only the selected source UUID.
+    private func prepareRoute(_ run: DesktopRun) async throws -> CaptureRoute? {
+        if let direct = run.direct {
+            guard direct.available else { throw CaptureFailure("镜像来源已断开") }
+            await run.detach(keep: true)
+            try check(run)
+            guard run.direct == direct else { return nil }
+            if color.mirrorSpace == nil { try color.beginMirror() }
+            guard let space = color.mirrorSpace else { return nil }
+            return CaptureRoute(mirroring: direct, to: space)
+        }
+        color.endMirror()
+        if run.screen == nil {
+            try await run.attach()
+            try check(run)
+            guard let screen = run.screen else { return nil }
+            try await waitForScreen(screen, in: run, hiDPI: run.hiDPI)
+            try check(run)
+            try await color.attach(screen)
+        }
+        guard let screen = run.screen, await run.prepare(screen), run.direct == nil,
+              try color.checkProfile(on: screen) != nil else { return nil }
+        return CaptureRoute(screen.displayID)
+    }
+
+    private func reconnect(_ run: DesktopRun, _ fps: Double, _ onFrame: @escaping FrameSink,
+                           holdFrames: Bool = false) async throws {
+        var until = ProcessInfo.processInfo.systemUptime + 5
+        var lastRequest = run.requestNumber
         var failure = "未收到画面，请检查显示器连接和屏幕录制权限。"
         var retryByBounds = run.output?.sourceMismatch == true
         await run.endCapture()
         while ProcessInfo.processInfo.systemUptime < until {
             try check(run)
-            guard try run.prepare(screen), let route = CaptureRoute(screen.displayID, direct: run.direct),
-                  try color.checkProfile(on: screen) != nil else {
+            let request = run.requestNumber
+            if request != lastRequest {
+                lastRequest = request
+                retryByBounds = false
+                until = ProcessInfo.processInfo.systemUptime + 5
+            }
+            guard let route = try await prepareRoute(run), request == run.requestNumber else {
                 try await Task.sleep(for: .milliseconds(85))
                 continue
             }
             let revision = color.revision
-            let request = run.requestNumber
             do {
                 let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
                 try check(run)
@@ -170,8 +190,13 @@ final class DesktopSource {
                     try await Task.sleep(for: .milliseconds(80))
                     continue
                 }
-                let output = try DesktopOutput(route: route, bt2020: color.choice.uses2020,
-                                               holdFrames: holdFrames, onFrame: onFrame)
+                // CIContext and the pixel buffer pool can be expensive on first use.
+                let bt2020 = color.choice.uses2020
+                let output = try await Task.detached(priority: .userInitiated) {
+                    try DesktopOutput(route: route, bt2020: bt2020, holdFrames: holdFrames, onFrame: onFrame)
+                }.value
+                try check(run)
+                guard request == run.requestNumber, revision == color.revision, route.current else { continue }
                 run.output = output
                 if retryByBounds, !route.mirrored || run.direct != nil {
                     let region = try RegionCapture(route: route, output: output)
@@ -196,8 +221,9 @@ final class DesktopSource {
                 }
                 for _ in 0..<55 {
                     try check(run)
-                    if !output.valid || ProcessInfo.processInfo.systemUptime >= until { break }
-                    if output.receivedFrame {
+                    if !output.valid || request != run.requestNumber || revision != color.revision ||
+                        ProcessInfo.processInfo.systemUptime >= until { break }
+                    if output.receivedFrame && request == run.requestNumber && revision == color.revision {
                         run.revision = revision
                         run.didConnect()
                         if !holdFrames { onInput?(output.mirrorID) }
@@ -214,13 +240,14 @@ final class DesktopSource {
             await run.endCapture()
             try await Task.sleep(for: .milliseconds(80))
         }
-        throw CaptureFailure(screen.ready ? failure : "映桥显示器或所选镜像来源已断开。")
+        throw CaptureFailure(run.screen?.ready == false ? "映桥显示器或所选镜像来源已断开。" : failure)
     }
 
-    func stop() async {
+    func stop(keepScreen: Bool = false) async {
         let run = current
         current = nil
-        await run?.close()
+        await run?.close(keepScreen: keepScreen)
+        if !keepScreen || !pool.enabled { await pool.discard() }
     }
 
     deinit {
@@ -267,11 +294,92 @@ struct CaptureFailure: LocalizedError {
     init(_ message: String) { self.message = message }
 }
 
+// Serialize blocking WindowServer operations outside the main actor. The
+// controller always awaits teardown before requesting a replacement.
+private actor DisplayWorker {
+    func create(fps: Double, hiDPI: Bool) throws -> FBVirtualDesktop {
+        try autoreleasepool { try FBVirtualDesktop(refreshRate: fps, hiDPI: hiDPI) }
+    }
+
+    func prepare(_ screen: FBVirtualDesktop, independent: Bool) -> Bool {
+        let id = screen.displayID
+        guard FBDesktopIsOwned(id) else { return false }
+        let master = CGDisplayMirrorsDisplay(id)
+        if (master != 0 && (independent || MirrorSelection.isPhone(master))) ||
+            (master == 0 && CGDisplayIsInMirrorSet(id) != 0) {
+            // Clear only a restored or unsafe system pairing of our own sink.
+            _ = screen.configureMirror(0)
+            return false
+        }
+        return screen.ready && (master != 0 || screen.ensureDesktopScale())
+    }
+
+    func remove(_ screen: FBVirtualDesktop) {
+        if CGDisplayMirrorsDisplay(screen.displayID) != 0 { _ = screen.configureMirror(0) }
+        screen.invalidate()
+    }
+}
+
+// A parked extension has no capture stream and owns no DeckLink resources.
+// Only keep it by explicit preference. Never create one for a mirror.
+@MainActor private final class DesktopPool {
+    let worker = DisplayWorker()
+    var enabled = false
+    private var resumeAt = ContinuousClock.now
+
+    // AppKit may synchronously wait for WindowServer while rebuilding its
+    // NSScreen list, even when the transaction itself ran on a worker.
+    // Let the visible part of the spring finish before an unavoidable
+    // add/remove. Preparation, card release and direct mirrors never wait.
+    func allowAnimation() {
+        resumeAt = .now + .milliseconds(350)
+    }
+
+    private func waitForAnimation() async {
+        if resumeAt > .now { try? await Task.sleep(until: resumeAt, clock: .continuous) }
+    }
+
+    private var parked: (screen: FBVirtualDesktop, fps: Double, hiDPI: Bool)?
+
+    func acquire(fps: Double, hiDPI: Bool) async throws -> FBVirtualDesktop {
+        if let saved = parked {
+            parked = nil
+            if enabled, saved.fps == fps, saved.hiDPI == hiDPI,
+               FBDesktopIsExtended(saved.screen.displayID) { return saved.screen }
+            await worker.remove(saved.screen)
+        }
+        await waitForAnimation()
+        try Task.checkCancellation()
+        return try await worker.create(fps: fps, hiDPI: hiDPI)
+    }
+
+    func release(_ screen: FBVirtualDesktop, fps: Double, hiDPI: Bool, keep: Bool) async {
+        if keep, enabled, parked == nil, FBDesktopIsExtended(screen.displayID) {
+            parked = (screen, fps, hiDPI)
+        } else {
+            await waitForAnimation()
+            await worker.remove(screen)
+        }
+    }
+
+    func discard() async {
+        guard let saved = parked else { return }
+        parked = nil
+        await worker.remove(saved.screen)
+    }
+}
+
 @MainActor
 private final class DesktopRun {
     let color: DisplayColor
     let arrangement: Arrangement
-    init(color: DisplayColor) {
+    let pool: DesktopPool
+    let fps: Double
+    let hiDPI: Bool
+    init(color: DisplayColor, pool: DesktopPool, fps: Double, hiDPI: Bool) {
+        self.pool = pool
+        self.fps = fps
+        self.hiDPI = hiDPI
         self.color = color
         self.arrangement = Arrangement(defaults: color.defaults)
     }
@@ -300,8 +408,8 @@ private final class DesktopRun {
     private(set) var direct: MirrorSelection?
     private var pending: MirrorSelection?
 
-    func isCapturing(_ selection: MirrorSelection, on screen: FBVirtualDesktop) -> Bool {
-        guard let output, output.route.sink == screen.displayID, screen.ready,
+    func isCapturing(_ selection: MirrorSelection) -> Bool {
+        guard let output, output.route.sink == (screen?.displayID ?? 0),
               !shouldRetryStream, !color.applying, revision == color.revision else { return false }
         return output.route.selected.canReuse(for: selection, pending: pending,
                                               receivedFrame: output.receivedFrame, valid: output.valid)
@@ -310,7 +418,7 @@ private final class DesktopRun {
     func request(_ selection: MirrorSelection) {
         requestNumber += 1
         pending = selection
-        direct = selection.direct ? selection : nil
+        direct = selection.needsDesktop ? nil : selection
         // In software mirror mode the Quartz configuration does not change,
         // so a target change must explicitly invalidate the old output.
         output?.disable()
@@ -318,32 +426,26 @@ private final class DesktopRun {
 
     func didConnect() { pending = nil }
 
-    func prepare(_ screen: FBVirtualDesktop) throws -> Bool {
-        let id = screen.displayID
-        guard FBDesktopIsOwned(id) else { return false }
-        let master = CGDisplayMirrorsDisplay(id)
-        if let pending {
-            guard pending.available else { return false }
-            if master != pending.nativeID || (master == 0 && CGDisplayIsInMirrorSet(id) != 0) {
-                // Re-assert the requested topology after each incomplete
-                // transaction. No other display is ever reconfigured here.
-                _ = screen.configureMirror(pending.nativeID)
-                return false
-            }
-        } else if MirrorSelection.isPhone(master) || (master == 0 && CGDisplayIsInMirrorSet(id) != 0) {
-            // Disallow delayed auto-pairing with the other virtual desktop
-            // even if it occurs well after the stream has started.
-            _ = screen.configureMirror(0)
-            return false
-        } else if master != 0 {
-            // Manual mirror changes from System Settings remain supported.
-            direct = nil
+    func attach() async throws {
+        await arrangement.willAttach()
+        do { screen = try await pool.acquire(fps: fps, hiDPI: hiDPI) }
+        catch {
+            try await Task.sleep(for: .milliseconds(500))
+            await arrangement.willAttach()
+            screen = try await pool.acquire(fps: fps, hiDPI: hiDPI)
         }
-        if let direct, !direct.available {
-            throw CaptureFailure("拓屏镜像来源已断开，请重新选择显示器。")
-        }
-        guard screen.ready else { return false }
-        return master != 0 || screen.ensureDesktopScale()
+    }
+
+    func prepare(_ screen: FBVirtualDesktop) async -> Bool {
+        await pool.worker.prepare(screen, independent: pending != nil)
+    }
+
+    func detach(keep: Bool) async {
+        guard let screen else { return }
+        await arrangement.observe(screen, force: true)
+        color.detach(screen)
+        self.screen = nil
+        await pool.release(screen, fps: fps, hiDPI: hiDPI, keep: keep)
     }
 
     func endCapture() async {
@@ -365,24 +467,18 @@ private final class DesktopRun {
 
     // Ask ScreenCaptureKit to stop while its display is still online. Removing
     // the display first can leave the stream waiting on a gone WindowServer source.
-    func close() async {
+    func close(keepScreen: Bool = false) async {
         if let cleanup { await cleanup.value; return }
         let watching = monitor
         watching?.cancel()
         monitor = nil
         output?.disable()
-        if let screen { arrangement.observe(screen, force: true) }
-        color.detach(screen)
-        let desktop = screen
-        screen = nil
         let cleanup = Task { @MainActor in
-            // The monitor may itself be finishing a profile change.
+            // An in-flight allocation must finish before detaching its result.
             await watching?.value
             await self.endCapture()
-            if let desktop, CGDisplayMirrorsDisplay(desktop.displayID) != 0 {
-                _ = desktop.configureMirror(0)
-            }
-            desktop?.invalidate()
+            self.color.endMirror()
+            await self.detach(keep: keepScreen)
         }
         self.cleanup = cleanup
         await cleanup.value
@@ -531,7 +627,8 @@ private final class DesktopOutput: NSObject, SCStreamOutput, SCStreamDelegate, @
 
 /// macOS can route two distinct virtual display IDs to the first virtual
 /// screen's stream. Its global-rectangle API uses the compositor coordinates
-/// instead. Only use it for our own desktop or an explicitly selected phone.
+/// instead. Only use it for our own independent desktop or an explicitly
+/// selected, uniquely identifiable, independent mirror source.
 private final class RegionCapture: @unchecked Sendable {
     private let route: CaptureRoute
     private let output: DesktopOutput
@@ -570,7 +667,7 @@ private final class RegionCapture: @unchecked Sendable {
     private func owns(_ rect: CGRect) -> Bool {
         guard output.valid, !rect.isEmpty, rect.size == route.size,
               CGDisplayBounds(route.input) == rect, CGDisplayIsInMirrorSet(route.input) == 0,
-              FBDesktopIsExtended(route.sink) else { return false }
+              (route.sink == 0 || FBDesktopIsExtended(route.sink)) else { return false }
         var displays = [CGDirectDisplayID](repeating: 0, count: 2)
         var count: UInt32 = 0
         return CGGetDisplaysWithRect(rect.insetBy(dx: 0.5, dy: 0.5), 2, &displays, &count) == .success

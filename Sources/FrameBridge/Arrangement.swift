@@ -5,7 +5,7 @@ import VirtualDesktop
 
 /// Keep a separate position for each set of connected displays. The indices
 /// assigned by WindowServer change across launches. Persist UUIDs and edges.
-@MainActor final class Arrangement {
+actor Arrangement {
     private enum Side: String, Codable { case left, right, above, below }
     private struct Position: Codable, Equatable {
         let origin: CGPoint
