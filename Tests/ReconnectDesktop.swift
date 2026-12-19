@@ -42,6 +42,8 @@ private struct State: Equatable {
     let main, active, mirrored: Bool
     let frame: CGRect
     let pixelWidth, pixelHeight: Int
+    let signal: ExternalSignal?
+    let refresh: Double?
     let icc: Data?
     init(_ id: CGDirectDisplayID) {
         self.id = id
@@ -52,6 +54,8 @@ private struct State: Equatable {
         // CGDisplayCopyDisplayMode can be nil for the first virtual display
         // when a second one is attached. Compare phone identity and bounds.
         let mode = MirrorSelection.isPhone(id) ? nil : CGDisplayCopyDisplayMode(id)
+        signal = ExternalSignal.read(id, mode?.ioDisplayModeID)
+        refresh = mode?.refreshRate
         pixelWidth = mode?.pixelWidth ?? 0
         pixelHeight = mode?.pixelHeight ?? 0
         icc = CGDisplayCopyColorSpace(id).copyICCData() as Data?

@@ -20,6 +20,8 @@ final class DesktopSource {
     var onInput: ((CGDirectDisplayID) -> Void)?
     private var current: DesktopRun?
     private let pool = DesktopPool()
+    var hasParkedScreen: Bool { pool.hasParkedScreen }
+    func canResume(fps: Double, hiDPI: Bool) -> Bool { pool.canResume(fps: fps, hiDPI: hiDPI) }
     var keepDesktop: Bool {
         get { pool.enabled }
         set { pool.enabled = newValue }
@@ -37,7 +39,7 @@ final class DesktopSource {
         return true
     }
 
-    func start(fps: Double, mirror: CGDirectDisplayID? = nil, hiDPI: Bool = false,
+    func start(fps: Double, mirror: CGDirectDisplayID? = nil, hiDPI: Bool = false, resuming: Bool = false,
                beforeOutput: @MainActor (@escaping FirstImage) async throws -> Void = { _ in },
                onFrame: @escaping FrameSink,
                onError: @escaping @Sendable (String) -> Void) async throws {
@@ -53,6 +55,7 @@ final class DesktopSource {
         }
         let previous = current
         let run = DesktopRun(color: color, pool: pool, fps: fps, hiDPI: hiDPI)
+        run.resumeOnly = resuming
         run.request(selection)
         current = run
         await previous?.close()
@@ -101,7 +104,9 @@ final class DesktopSource {
         } catch {
             guard current === run else { throw CancellationError() }
             current = nil
-            await run.close()
+            // Returning to Resolve mid-start must not destroy the desktop
+            // that was just borrowed from the pool.
+            await run.close(keepScreen: resuming)
             throw error
         }
     }
@@ -297,8 +302,10 @@ struct CaptureFailure: LocalizedError {
 // Serialize blocking WindowServer operations outside the main actor. The
 // controller always awaits teardown before requesting a replacement.
 private actor DisplayWorker {
-    func create(fps: Double, hiDPI: Bool) throws -> FBVirtualDesktop {
-        try autoreleasepool { try FBVirtualDesktop(refreshRate: fps, hiDPI: hiDPI) }
+    func create(fps: Double, hiDPI: Bool, preserveFormat: Bool) throws -> FBVirtualDesktop {
+        try autoreleasepool {
+            try FBVirtualDesktop(refreshRate: fps, hiDPI: hiDPI, preserveExternalFormat: preserveFormat)
+        }
     }
 
     func prepare(_ screen: FBVirtualDesktop, independent: Bool) -> Bool {
@@ -340,17 +347,28 @@ private actor DisplayWorker {
     }
 
     private var parked: (screen: FBVirtualDesktop, fps: Double, hiDPI: Bool)?
+    var hasParkedScreen: Bool { parked != nil }
+    func canResume(fps: Double, hiDPI: Bool) -> Bool {
+        guard enabled, let saved = parked, saved.fps == fps, saved.hiDPI == hiDPI else { return false }
+        return FBDesktopIsExtended(saved.screen.displayID)
+    }
 
-    func acquire(fps: Double, hiDPI: Bool) async throws -> FBVirtualDesktop {
+    func acquire(fps: Double, hiDPI: Bool, arrangement: Arrangement, resumeOnly: Bool = false) async throws -> FBVirtualDesktop {
+        if canResume(fps: fps, hiDPI: hiDPI), let saved = parked {
+            parked = nil
+            return saved.screen
+        }
+        // Automatic restoration may never create a replacement display.
+        if resumeOnly { throw CaptureFailure("映桥显示器尚未就绪，请检查所选显示器是否仍在线。") }
         if let saved = parked {
             parked = nil
-            if enabled, saved.fps == fps, saved.hiDPI == hiDPI,
-               FBDesktopIsExtended(saved.screen.displayID) { return saved.screen }
             await worker.remove(saved.screen)
         }
         await waitForAnimation()
         try Task.checkCancellation()
-        return try await worker.create(fps: fps, hiDPI: hiDPI)
+        let preserve = await arrangement.willAttach()
+        try Task.checkCancellation()
+        return try await worker.create(fps: fps, hiDPI: hiDPI, preserveFormat: preserve)
     }
 
     func release(_ screen: FBVirtualDesktop, fps: Double, hiDPI: Bool, keep: Bool) async {
@@ -384,6 +402,7 @@ private final class DesktopRun {
         self.arrangement = Arrangement(defaults: color.defaults)
     }
     var revision = -1
+    var resumeOnly = false
     var screen: FBVirtualDesktop?
     var output: DesktopOutput?
     var stream: SCStream?
@@ -427,12 +446,15 @@ private final class DesktopRun {
     func didConnect() { pending = nil }
 
     func attach() async throws {
-        await arrangement.willAttach()
-        do { screen = try await pool.acquire(fps: fps, hiDPI: hiDPI) }
+        if resumeOnly {
+            screen = try await pool.acquire(fps: fps, hiDPI: hiDPI, arrangement: arrangement, resumeOnly: true)
+            resumeOnly = false
+            return
+        }
+        do { screen = try await pool.acquire(fps: fps, hiDPI: hiDPI, arrangement: arrangement) }
         catch {
             try await Task.sleep(for: .milliseconds(500))
-            await arrangement.willAttach()
-            screen = try await pool.acquire(fps: fps, hiDPI: hiDPI)
+            screen = try await pool.acquire(fps: fps, hiDPI: hiDPI, arrangement: arrangement)
         }
     }
 

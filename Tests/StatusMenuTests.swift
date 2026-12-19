@@ -21,7 +21,7 @@ import AppKit
         var cancelled = false
         let menu = StatusMenu.make(selection: .mirror, automatic: false, lowLatency: false,
                                    transitioning: false, mirrors: NSMenu(), waitingMirror: pending) {
-            if $0 == .cancelMirror { cancelled = true }
+            if $0 == .cancelWaiting { cancelled = true }
         }
         precondition(menu.item(withTitle: pending)?.state == .on)
         precondition(menu.item(withTitle: L10n.text("扩展屏"))?.state == .off)
@@ -29,8 +29,94 @@ import AppKit
         precondition(cancel >= 0)
         menu.performActionForItem(at: cancel)
         precondition(cancelled)
+        cancelled = false
+        let desktop = StatusMenu.make(selection: .extended, automatic: false, lowLatency: false,
+                                      transitioning: false, mirrors: NSMenu(), waitingForExtension: true) {
+            if $0 == .cancelWaiting { cancelled = true }
+        }
+        let cancelDesktop = desktop.indexOfItem(withTitle: L10n.text("取消等待扩展屏"))
+        precondition(cancelDesktop >= 0 && desktop.item(withTitle: L10n.text("取消等待镜像")) == nil)
+        desktop.performActionForItem(at: cancelDesktop)
+        precondition(cancelled)
         checkOrigin()
+        checkStatusAnchor()
+        checkPanelMotion()
+        checkFirstRun()
         print("PASS status clicks, mode and toggle actions, mirror sources, transition states and menu placement")
+    }
+
+    static func checkFirstRun() {
+        let suite = "FrameBridge.FirstRunTests." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let panel = PanelPresentation(defaults: defaults)
+        precondition(panel.showTip && panel.page == .main)
+        panel.didHide(explicitly: false)
+        precondition(panel.showTip)
+        panel.dismissTip()
+        precondition(!panel.showTip && panel.page == .main)
+        let reopened = PanelPresentation(defaults: defaults)
+        precondition(!reopened.showTip)
+        reopened.openGuide()
+        reopened.didHide(explicitly: false)
+        precondition(reopened.page == .resolveHelp)
+        reopened.didHide(explicitly: true)
+        precondition(reopened.page == .main && !reopened.showTip)
+        precondition(defaults.object(forKey: "keepDesktop") == nil)
+
+        defaults.removeObject(forKey: "hasSeenMenuBarTip")
+        let reading = PanelPresentation(defaults: defaults)
+        reading.openGuide()
+        precondition(!reading.showTip && reading.page == .resolveHelp)
+        precondition(defaults.object(forKey: "keepDesktop") == nil)
+        defaults.set(true, forKey: "keepDesktop")
+        reading.didHide(explicitly: true)
+        precondition(defaults.bool(forKey: "keepDesktop") && reading.page == .main)
+        print("PASS optional tip, persistent dismissal, guide navigation and unchanged output choice")
+    }
+
+    static func checkStatusAnchor() {
+        // External display above the laptop. The global down precedes
+        // NSStatusBarButton's action, including when this panel is non-key.
+        let screen = NSRect(x: -264, y: 1117, width: 2560, height: 1440)
+        let icon = NSRect(x: 1194, y: 2530.5, width: 39, height: 22)
+        let p = NSPoint(x: 1213, y: 2542)
+        let anchor = StatusAnchor(icon: icon, pointer: p, screen: screen, visible: screen, barHeight: 30)
+        precondition(anchor.contains(p) && anchor.x == icon.midX)
+        precondition(anchor.contains(NSPoint(x: icon.minX - 1, y: screen.maxY)))
+        precondition(anchor.contains(NSPoint(x: icon.maxX + 0.5, y: icon.minY)))
+        precondition(!anchor.contains(NSPoint(x: icon.minX - 2, y: p.y)))
+        precondition(!anchor.contains(NSPoint(x: icon.maxX + 2, y: p.y)))
+        precondition(!anchor.contains(NSPoint(x: icon.midX, y: anchor.top)))
+        precondition(anchor.top == screen.maxY - 36)
+        let proxy = StatusAnchor(icon: icon.offsetBy(dx: 0, dy: -1440), pointer: p, screen: screen,
+                                 visible: screen, barHeight: 30)
+        precondition(proxy.contains(p) && proxy.x == p.x)
+        precondition(!proxy.contains(NSPoint(x: p.x, y: p.y - 1440)))
+    }
+
+    static func checkPanelMotion() {
+        let target = NSRect(x: -437, y: 216, width: 354, height: 182)
+        let opening = StatusPanelMotion(closing: false, initial: .init(contraction: 1, opacity: 0.1))
+        precondition(opening.pose(at: 0.17).contraction < 0)
+        precondition(opening.pose(at: opening.duration) == .open)
+        for moment in [0.03, 0.07, 0.17, 0.35] {
+            let start = opening.pose(at: moment)
+            let closing = StatusPanelMotion(closing: true, initial: start)
+            precondition(closing.pose(at: 0) == start)
+            var previous = start
+            for step in 1...30 {
+                let pose = closing.pose(at: closing.duration * Double(step) / 30)
+                precondition(pose.opacity <= previous.opacity && pose.contraction >= previous.contraction)
+                let reverse = StatusPanelMotion(closing: false, initial: pose)
+                precondition(reverse.pose(at: 0).frame(target, anchoredAt: -114.5) == pose.frame(target, anchoredAt: -114.5))
+                precondition(reverse.pose(at: 0.30) == .open)
+                previous = pose
+            }
+            precondition(closing.pose(at: closing.duration) == .closed)
+        }
+        precondition(StatusPanelMotion.Pose.open.frame(target, anchoredAt: -114.5) == target)
+        print("PASS menu-bar hit region, anchored close, mid-spring reversal and rapid toggles")
     }
 
     static func checkMenu(_ selection: StatusMenu.Selection?, automatic: Bool,

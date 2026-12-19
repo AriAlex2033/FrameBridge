@@ -1,6 +1,13 @@
-映桥 1.0.8　｜　安装与使用
+映桥 1.0.13　｜　安装与使用
 
 用 UltraStudio Monitor 3G 把监视器接成 Mac 的扩展屏，也可以镜像指定屏幕。免费。
+
+English quick start
+
+Install Blackmagic Desktop Video. Connect the UltraStudio Monitor 3G to an Apple silicon Mac running macOS 26 or later. Quit the previous version, drag 映桥.app into Applications and open it there.
+FrameBridge starts in Resolve mode with the device free. Choose … → Test Pattern, check the color bars, then turn it off. Choose Extend or Mirror and allow screen recording when prompted. A fresh install uses 60 fps with Prefer Low Latency on. Try 24 fps if the monitor cannot display 1080p60.
+Keeping the desktop connected is optional and off by default. Choose Not Now to dismiss the tip. You can reopen … → Switching with Resolve at any time. To switch with an open project, enable Release video device when not in focus in Resolve → Preferences → System → Video and Audio I/O and save. This affects every app switch. In FrameBridge, enable … → Keep extended desktop between modes, then select Extend once. Return to Resolve for native monitoring. Switch away to restore the desktop once the device is free. Windows and the pointer can still move onto the hidden desktop.
+Full guide  https://github.com/AriAlex2033/FrameBridge/blob/v1.0.13/Docs/User-Guide.md
 
 一　安装
 
@@ -12,16 +19,17 @@
 
 二　第一次点亮
 
-关闭面板后，映桥会在菜单栏继续运行，当前输出保持不变。点击映桥图标可重新打开，按住面板顶部的图标或标题可拖动面板。右键点击菜单栏图标或按住 Control 单击，菜单会在图标下方展开。可以打开面板、切换扩展屏、镜像或达芬奇，调整自动切换与优先低延迟，或退出映桥。勾号标明当前选择。选「镜像」后再从子菜单选择来源。
+关闭面板后，映桥会在菜单栏继续运行，当前输出保持不变。点菜单栏图标展开面板，再点一次收起。按住面板顶部的图标或标题可拖动面板。右键点击菜单栏图标或按住 Control 单击，菜单会在图标下方展开。可以打开面板、切换扩展屏、镜像或达芬奇，调整自动切换与优先低延迟，或退出映桥。勾号标明当前选择。选「镜像」后再从子菜单选择来源。
 点按或拖动顶部的模式滑块，松手时切换。快速拖动时玻璃会拉长，停住后回缩。开启 macOS「减弱动态效果」可以关闭弹性动画。拖出切换条再松手可取消。选「镜像」会先打开来源列表，选定屏幕后才切换。
-启动默认停在「达芬奇」，上屏卡保持空闲。若设备正被达芬奇占用，请先释放。
+启动时默认选中「达芬奇」，映桥不占用上屏卡。首次使用默认 60 fps，开启「优先低延迟」，关闭「切换时保留扩展屏」。升级时保留已保存的选项。
+首次提示可选「暂不开启」，提示会消失。点「查看用法」只会打开说明，映桥不会代你更改达芬奇。以后可从「… → 达芬奇切换指南」再看。
 从「…」打开「测试图」，应看到彩条、灰阶和移动短条。看不到时先检查监视器输入，试用 24 fps。点面板右下角帧率按钮的任意位置可以切换帧率。
 关掉测试图，点「扩展屏」。按 macOS 提示为映桥开启「屏幕与系统音频录制」权限。若系统要求重新打开，重启映桥后再选一次「扩展屏」。
 上屏卡忙、未接卡或等待授权时，选择镜像会显示「等待镜像」和所选屏幕名称。条件恢复后会尝试输出该屏幕，包括通知和窗口内容。点面板的「取消」或右键菜单的「取消等待镜像」可回到待机。
 从「…」进入「排列显示器」，把「映桥 · FrameBridge」拖到监视器所在的位置。关闭控制面板后可从菜单栏再打开。
 
 在映桥里选择镜像时，应用直接采集你指定的屏幕，只转换输出画面的颜色。来源显示器的颜色设置保持不变。
-如果切换模式时其他显示器短暂变黑，可打开「… → 切换时保留扩展屏」。先用一次扩展屏，之后切到镜像或达芬奇时，映桥会保留这块桌面，切回时可直接复用。此项默认关闭。保留期间鼠标和窗口仍可能移入看不见的桌面。关闭选项、让 Mac 睡眠或退出映桥可移除闲置的扩展屏。首次接入、移除及更改显示模式时仍可能闪黑。
+连接扩展屏时，映桥会在条件允许时保留外接显示器原来的信号格式，减少画面闪黑。首次连接、移除及更改显示模式时仍可能短暂闪黑。
 
 三　画面与延迟
 
@@ -41,10 +49,20 @@
 
 四　切回达芬奇
 
-先在映桥点「达芬奇」，等设备释放，再切回达芬奇项目。专业调色审看请使用达芬奇原生输出。
+手动切换时，在映桥点「达芬奇」，等设备释放后回到项目。专业调色审看请使用达芬奇原生输出。
+
+想让监视器在项目画面和扩展桌面之间自动切换，可以按以下方式设置。
+1. 在达芬奇的「偏好设置 → 系统 → 视频和音频I/O」中，勾选「若Resolve处于空闲状态，停止从视频I/O卡输出图像」并保存。此后切到任何其他应用，达芬奇都会让出上屏卡。
+2. 在映桥的「…」中开启「切换时保留扩展屏」，点一次「扩展屏」，确认监视器显示桌面。达芬奇需已配置使用这张上屏卡。
+3. 切回达芬奇，监视器显示项目画面。切到其他应用，上屏卡空闲后会恢复刚才的扩展桌面。仅移动达芬奇窗口而不切换前台应用，不会触发交接。等待时可点「取消」。
+
+保留期间，指针和窗口仍能移入暂时看不见的桌面。关闭选项、让 Mac 睡眠或退出映桥可移除闲置的扩展屏。需要一直监看项目时，请关闭达芬奇的失焦释放设置。
+「随达芬奇启动和退出自动切换」是另一项功能，只跟随应用的启动与退出。上述操作无需开启它。
 点「…」底部可以核对版本。选择「退出映桥」会释放上屏卡并移除虚拟屏。
 
 五　许可与反馈
+
+中文指南  https://github.com/AriAlex2033/FrameBridge/blob/v1.0.13/Docs/使用指南.md
 
 Copyright © 2026 AlexAri-Zhang Han Zheng
 映桥原创代码按 GNU GPL 第 3 版授权。许可全文和第三方声明见随包的 LICENSE 与 NOTICE.md。对应源码随同版本发行提供。如需反馈，请使用发行仓库的 Issues，隐去个人信息、项目内容和设备标识。

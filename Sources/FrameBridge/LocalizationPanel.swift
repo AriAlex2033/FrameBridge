@@ -11,6 +11,88 @@ extension L10n {
             "FrameBridge", "映橋", "FrameBridge", "FrameBridge",
             "FrameBridge", "FrameBridge", "FrameBridge", "FrameBridge", "FrameBridge"
         ],
+        "达芬奇切换指南": [
+            "Switching with Resolve", "達芬奇切換指南", "Resolve との切り替え", "Resolve 전환 안내",
+            "Bascule avec Resolve", "Cambiar con Resolve", "Wechsel mit Resolve", "Alternar com o Resolve", "Passaggio a Resolve"
+        ],
+        "要在项目打开时切换到扩展屏或镜像，请在达芬奇中打开以下设置。": [
+            "To extend or mirror while a project is open, enable this option in DaVinci Resolve.",
+            "要在專案開啟時切換到延伸或鏡像顯示，請在達芬奇中開啟以下設定。",
+            "プロジェクトを開いたまま拡張やミラーリングに切り替えるには、Resolve で次の設定をオンにします。",
+            "프로젝트를 연 상태에서 확장 또는 미러링으로 전환하려면 Resolve에서 다음 옵션을 켜세요.",
+            "Pour étendre ou recopier l’écran sans fermer le projet, activez cette option dans Resolve.",
+            "Para ampliar o duplicar la pantalla con un proyecto abierto, activa esta opción en Resolve.",
+            "Aktiviere diese Option in Resolve, um den Bildschirm bei geöffnetem Projekt zu erweitern oder zu spiegeln.",
+            "Para estender ou espelhar a tela com o projeto aberto, ative esta opção no Resolve.",
+            "Per estendere o duplicare lo schermo con il progetto aperto, attiva questa opzione in Resolve."
+        ],
+        "切到达芬奇时保留扩展屏和窗口位置，减少外屏闪黑。鼠标和窗口仍可移入隐藏的桌面。": [
+            "Keep the desktop connected to reduce flicker when switching to Resolve. The pointer and windows can still move onto the hidden desktop.",
+            "切換至達芬奇時保持延伸螢幕連線，減少外接螢幕閃黑。指標和視窗仍可移入隱藏的桌面。",
+            "Resolve に切り替えても拡張画面の接続を維持し、外部画面の暗転を抑えます。非表示でもポインタやウインドウを移動できます。",
+            "Resolve로 전환할 때 확장 화면 연결을 유지해 외부 화면 깜박임을 줄입니다. 숨겨진 화면에도 포인터와 창을 옮길 수 있습니다.",
+            "Gardez le bureau connecté pour limiter les écrans noirs en passant à Resolve. Le pointeur et les fenêtres peuvent entrer sur le bureau masqué.",
+            "Mantén la pantalla conectada al pasar a Resolve para reducir los parpadeos. El puntero y las ventanas pueden entrar en el escritorio oculto.",
+            "Die Verbindung bleibt beim Wechsel zu Resolve bestehen. Das reduziert Flackern. Maus und Fenster können auf den ausgeblendeten Schreibtisch gelangen.",
+            "Mantenha a tela conectada ao mudar para o Resolve para reduzir a oscilação. O cursor e as janelas ainda podem entrar na mesa oculta.",
+            "Mantieni la scrivania connessa per ridurre gli sfarfallii passando a Resolve. Puntatore e finestre possono entrare nella scrivania nascosta."
+        ],
+        "偏好设置 › 系统 › 视频和音频I/O": [
+            "Preferences › System › Video and Audio I/O", "偏好設定 › 系統 › 視訊與音訊 I/O",
+            "環境設定 › システム › ビデオ＆オーディオ入出力", "환경 설정 › 시스템 › 비디오 및 오디오 I/O",
+            "Préférences › Système › E/S vidéo et audio", "Preferencias › Sistema › E/S de vídeo y audio",
+            "Einstellungen › System › Video- und Audio-I/O", "Preferências › Sistema › E/S de vídeo e áudio",
+            "Preferenze › Sistema › I/O video e audio"
+        ],
+        "若Resolve处于空闲状态，停止从视频I/O卡输出图像": [
+            "Release video device when not in focus", "當 Resolve 不在前景時，釋出視訊裝置",
+            "フォーカスが外れた時にビデオデバイスを解放", "포커스를 잃을 때 비디오 장치 해제",
+            "Libérer le périphérique vidéo en arrière-plan", "Liberar el dispositivo de vídeo al perder el foco",
+            "Videogerät im Hintergrund freigeben", "Liberar o dispositivo de vídeo ao perder o foco",
+            "Rilascia il dispositivo video in background"
+        ],
+        "勾选「%@」并保存。切到其他应用即释放上屏卡。": [
+            "Check “%@” and save. Resolve will release the device whenever you switch to another app.",
+            "勾選「%@」並儲存。切換至其他 App 時，達芬奇就會釋出裝置。",
+            "「%@」にチェックを入れて保存します。他のアプリに切り替えると Resolve がデバイスを解放します。",
+            "“%@”을 선택하고 저장하세요. 다른 앱으로 전환하면 Resolve가 장치를 해제합니다.",
+            "Cochez « %@ » et enregistrez. Resolve libère alors le périphérique quand vous changez d’app.",
+            "Marca «%@» y guarda los cambios. Resolve liberará el dispositivo al pasar a otra app.",
+            "Aktiviere „%@“ und speichere die Änderung. Resolve gibt das Gerät beim Wechsel zu einer anderen App frei.",
+            "Marque “%@” e salve. O Resolve vai liberar o dispositivo ao mudar para outro app.",
+            "Seleziona “%@” e salva. Resolve rilascerà il dispositivo quando passi a un’altra app."
+        ],
+        "在「…」中开启「%@」，再点一次「%@」。切到达芬奇看项目画面，离开后，上屏卡空闲时会自动恢复桌面。": [
+            "In the “…” menu, turn on “%@” and click %@ once. Switch to Resolve to see your project. When you switch away, the desktop returns once the device is free.",
+            "從「…」開啟「%@」，再按一下「%@」。切換至達芬奇可查看專案，離開後裝置閒置時就會自動恢復桌面。",
+            "「…」で「%@」をオンにし、「%@」をクリックします。Resolve でプロジェクトを表示した後、他のアプリに切り替えるとデバイスが空き次第デスクトップに戻ります。",
+            "“…” 메뉴에서 “%@”을 켠 다음 “%@”을 한 번 누르세요. Resolve로 전환해 프로젝트를 확인한 후 다른 앱으로 옮기면 장치가 비는 대로 데스크탑이 돌아옵니다.",
+            "Dans « … », activez « %@ », puis cliquez sur %@. Passez à Resolve pour voir le projet. En changeant d’app, le bureau revient dès que le périphérique est libre.",
+            "En «…», activa «%@» y pulsa %@. Pasa a Resolve para ver el proyecto. Al cambiar de app, el escritorio vuelve en cuanto se libera el dispositivo.",
+            "Aktiviere unter „…“ die Option „%@“ und klicke auf „%@“. In Resolve siehst du dein Projekt. Beim App-Wechsel kehrt der Schreibtisch zurück, sobald das Gerät frei ist.",
+            "Em “...”, ative “%@” e clique em %@. Mude para o Resolve para ver o projeto. Ao mudar de app, a mesa volta assim que o dispositivo fica livre.",
+            "Nel menu “…” attiva “%@” e fai clic su %@. Passa a Resolve per vedere il progetto. Quando cambi app, la scrivania torna appena il dispositivo è libero."
+        ],
+        "在达芬奇和桌面之间切换时，可保留窗口位置，减少外屏闪黑。需要时再从「…」开启。": [
+            "Keep windows in place and reduce flicker when switching between Resolve and your desktop. You can turn this on later in “…”.",
+            "在達芬奇和桌面之間切換時，可保留視窗位置並減少外接螢幕閃黑。需要時再從「…」開啟。",
+            "Resolve とデスクトップの切り替え時にウインドウの位置を維持し、外部画面の暗転を抑えます。後から「…」でオンにできます。",
+            "Resolve와 데스크탑을 오갈 때 창 위치를 유지하고 화면 깜박임을 줄일 수 있습니다. 필요할 때 “…”에서 켜세요.",
+            "Gardez vos fenêtres en place et limitez les écrans noirs en passant de Resolve au bureau. Vous pouvez activer cette option plus tard dans « … ».",
+            "Conserva la posición de las ventanas y reduce los parpadeos al pasar de Resolve al escritorio. Puedes activarlo después en «…».",
+            "Fenster bleiben beim Wechsel zwischen Resolve und Schreibtisch an ihrem Platz und das Bild flackert weniger. Später unter „…“ aktivierbar.",
+            "Mantenha as janelas no lugar e reduza a oscilação ao alternar entre o Resolve e a mesa. Você pode ativar a opção depois em “…”.",
+            "Mantieni le finestre in posizione e riduci gli sfarfallii passando da Resolve alla scrivania. Puoi attivare l’opzione in seguito da “…”."
+        ],
+        "可选": [
+            "Optional", "可選", "任意", "선택 사항", "Facultatif", "Opcional", "Optional", "Opcional", "Facoltativo"
+        ],
+        "暂不开启": [
+            "Not Now", "暫不開啟", "今はしない", "나중에", "Pas maintenant", "Ahora no", "Jetzt nicht", "Agora não", "Non ora"
+        ],
+        "查看用法": [
+            "How It Works", "查看用法", "使い方を見る", "사용 방법", "Mode d’emploi", "Cómo usarlo", "Anleitung", "Como usar", "Come funziona"
+        ],
         "切换时保留扩展屏": [
             "Keep extended desktop between modes", "切換時保留延伸顯示器",
             "切り替え時に拡張画面を維持", "모드 전환 시 확장 화면 유지",
@@ -61,6 +143,11 @@ extension L10n {
             "Recopie en attente · %@", "Duplicación en espera · %@", "Spiegelung ausstehend · %@",
             "Espelhamento em espera · %@", "Duplicazione in attesa · %@"
         ],
+        "取消等待扩展屏": [
+            "Cancel pending extension", "取消等待延伸顯示器", "拡張画面の待機をキャンセル", "확장 화면 대기 취소",
+            "Annuler l’attente du bureau étendu", "Cancelar espera del escritorio ampliado", "Warten auf Erweiterung abbrechen",
+            "Cancelar espera da tela estendida", "Annulla attesa della scrivania estesa"
+        ],
         "取消等待镜像": [
             "Cancel pending mirroring", "取消等待鏡像", "ミラーリングの待機を取り消す", "미러링 대기 취소",
             "Annuler la recopie en attente", "Cancelar duplicación pendiente", "Ausstehende Spiegelung abbrechen",
@@ -100,6 +187,17 @@ extension L10n {
             "Nach dem Schließen des Fensters läuft FrameBridge in der Menüleiste weiter. Klicke dort auf das Symbol, um das Fenster wieder zu öffnen. Ziehe das Fenster am oberen Rand, um es zu verschieben.",
             "Ao fechar a janela, o FrameBridge continua ativo na barra de menus. Clique no ícone da barra de menus para reabri-la. Arraste a janela pela parte superior para movê-la.",
             "Quando chiudi la finestra, FrameBridge rimane attivo nella barra dei menu. Fai clic sull’icona nella barra dei menu per riaprirla. Trascina la finestra dalla parte superiore per spostarla."
+        ],
+        "关闭后，点菜单栏图标可重新打开映桥。": [
+            "Click the menu bar icon to reopen FrameBridge.",
+            "關閉後，按一下選單列圖像即可重新開啟映橋。",
+            "メニューバーのアイコンで再び開けます。",
+            "메뉴 막대 아이콘을 눌러 다시 열 수 있습니다.",
+            "Rouvrez FrameBridge depuis la barre des menus.",
+            "Vuelve a abrir FrameBridge desde la barra de menús.",
+            "Über die Menüleiste öffnest du FrameBridge wieder.",
+            "Reabra o FrameBridge pela barra de menus.",
+            "Riapri FrameBridge dalla barra dei menu."
         ],
         "知道了": [
             "Got It", "知道了", "了解", "확인",

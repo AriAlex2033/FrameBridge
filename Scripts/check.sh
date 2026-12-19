@@ -5,7 +5,7 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 mkdir -p .build/field
 xcrun swiftc Sources/FrameBridge/Shutdown.swift Tests/ShutdownTests.swift -o .build/field/shutdown
 .build/field/shutdown
-xcrun swiftc Sources/FrameBridge/Localization*.swift Sources/FrameBridge/StatusMenu.swift Tests/StatusMenuTests.swift -o .build/field/status-menu
+xcrun swiftc Sources/FrameBridge/Localization*.swift Sources/FrameBridge/Status{Menu,Panel}.swift Tests/StatusMenuTests.swift -o .build/field/status-menu
 .build/field/status-menu
 xcrun swiftc Sources/FrameBridge/FullScreenMenuBar.swift Tests/FullScreenMenuBarTests.swift -o .build/field/full-screen-menu-bar
 .build/field/full-screen-menu-bar

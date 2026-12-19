@@ -11,6 +11,10 @@ import VirtualDesktop
     }
 
     static func test() async {
+        if CommandLine.arguments.contains("--handoff") {
+            await manualHandoff()
+            return
+        }
         if CommandLine.arguments.contains("--signal") {
             await testSignal()
             return
@@ -72,6 +76,83 @@ import VirtualDesktop
         await wait(0.5)
         log("finished")
         exit(0)
+    }
+
+    // Start with a test project driving the card. Release it in Resolve
+    // after the waiting message. Never open, change or close a project here.
+    static func manualHandoff() async {
+        let editorID = "com.blackmagic-design.DaVinciResolve"
+        func editorOpen() -> Bool {
+            NSRunningApplication.runningApplications(withBundleIdentifier: editorID).contains { !$0.isTerminated }
+        }
+        let state = fbInspect(60)
+        guard editorOpen(), state.known, state.result == FBBusy,
+              DesktopSource.authorized, let before = Arrangement.Peer.snapshot() else {
+            print("Requires an open editor test project driving the card and no FrameBridge screen.")
+            exit(2)
+        }
+        func signals() -> [UInt32: ExternalSignal] {
+            var value = [UInt32: ExternalSignal]()
+            for (id, peer) in before { value[id] = ExternalSignal.read(id, peer.mode) }
+            return value
+        }
+        let links = signals()
+        let suite = "FrameBridge.ManualHandoff." + UUID().uuidString
+        let prefs = UserDefaults(suiteName: suite)!
+        for (key, value) in UserDefaults.standard.persistentDomain(forName: "com.arimac.FrameBridge") ?? [:]
+        where key.hasPrefix("screenOrigin.") || key.hasPrefix("signal.") || key == "displayColor.v1" {
+            prefs.set(value, forKey: key)
+        }
+        prefs.set(60.0, forKey: "outputFPS")
+        prefs.set(true, forKey: "keepDesktop")
+        let unit = Controller(defaults: prefs)
+        let start = ProcessInfo.processInfo.systemUptime
+        unit.onTransition = { phase in
+            print(String(format: "%.2f", ProcessInfo.processInfo.systemUptime-start), phase, unit.status)
+            fflush(stdout)
+        }
+        func waitUntil(_ n: Int, _ ready: () -> Bool) async -> Bool {
+            for _ in 0..<n {
+                try? await Task.sleep(for: .milliseconds(100))
+                if !editorOpen() || unit.phase == .error || unit.phase == .offline { return false }
+                if ready() { return true }
+            }
+            return false
+        }
+        var passed = false
+        do {
+            unit.select(.desktop)
+            guard await waitUntil(50, { unit.phase == .busy }),
+                  Arrangement.Peer.snapshot() == before, fbInspect(60).result == FBBusy else {
+                throw ColorFailure("Expected a busy card and no new screen")
+            }
+            print("Waiting for the editor to release the card. Keep Resolve running.")
+            fflush(stdout)
+            guard await waitUntil(1800, { unit.phase == .running && fbUpdated() > 0 }),
+                  let id = unit.color.display?.displayID, unit.signal?.rate == 60,
+                  Arrangement.Peer.snapshot(excluding: id) == before, links == signals() else {
+                throw ColorFailure("Manual request failed to acquire released hardware")
+            }
+            unit.select(.resolve)
+            guard await waitUntil(60, { unit.phase == .idle }), FBDesktopIsExtended(id),
+                  unit.color.display == nil, unit.signal == nil else {
+                throw ColorFailure("Did not park the extended desktop")
+            }
+            try await Task.sleep(for: .milliseconds(500))
+            unit.select(.desktop)
+            guard await waitUntil(150, { unit.phase == .running && fbUpdated() > 0 }),
+                  unit.color.display?.displayID == id, unit.signal?.rate == 60, links == signals() else {
+                throw ColorFailure("Did not reuse the parked desktop")
+            }
+            passed = true
+        } catch { print("FAIL", error.localizedDescription) }
+        unit.onTransition = nil
+        await unit.finish()
+        prefs.removePersistentDomain(forName: suite)
+        let restored = await waitUntil(50) { Arrangement.Peer.snapshot() == before && links == signals() }
+        let ok = passed && restored && fbInspect(60).result == FBSuccess
+        print(ok ? "PASS editor open, manual acquisition, park, resume, teardown" : "FAIL handoff")
+        exit(ok ? 0 : 1)
     }
 
     // Exercise the actual app controller. Keep the user's selected rate,

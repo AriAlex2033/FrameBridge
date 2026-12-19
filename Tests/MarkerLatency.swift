@@ -35,8 +35,7 @@ private func online() throws -> Set<CGDirectDisplayID> {
 }
 
 private func isBridge(_ id: CGDirectDisplayID) -> Bool {
-  CGDisplayVendorNumber(id) == 0x4642 && CGDisplayModelNumber(id) == 0x1080
-    && CGDisplaySerialNumber(id) == 1
+  FBDesktopIsOwned(id)
 }
 
 // 16-bit counter + salted 16-bit checksum. Retain timings only, never images.

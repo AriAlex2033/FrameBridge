@@ -5,7 +5,7 @@
 
 # FrameBridge user guide
 
-**Version 1.0.8** · [One-page quick start (PDF)](https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.8-en.pdf) · [Project home](../README.md) · [First picture](#get-your-first-picture) · [Display modes](#choose-a-display-mode) · [Troubleshooting](#troubleshooting)
+**Version 1.0.13** · [One-page quick start (PDF)](https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.13-en.pdf) · [Project home](../README.md) · [First picture](#get-your-first-picture) · [Display modes](#choose-a-display-mode) · [Troubleshooting](#troubleshooting)
 
 Use an UltraStudio Monitor 3G as a second Mac desktop, show an existing display on a monitor, or give DaVinci Resolve exclusive use of the device. For a first test, you can send color bars without sharing any part of your desktop.
 
@@ -17,16 +17,16 @@ You need a Mac with Apple silicon running macOS 26 or later, Blackmagic Desktop 
 
 1. Install [Blackmagic Desktop Video](https://www.blackmagicdesign.com/support/family/capture-and-playback). Connect the Mac to the UltraStudio with a Thunderbolt cable, then connect the UltraStudio to the monitor with SDI or HDMI. Select that input on the monitor.
 2. Open **Desktop Video Setup** and check that it lists the UltraStudio Monitor 3G. Close any other application using its video output before testing.
-3. [Download FrameBridge 1.0.8 for Mac](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip). The app in this ZIP is signed with Developer ID and notarized by Apple.
+3. [Download FrameBridge 1.0.13 for Mac](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip). The app in this ZIP is signed with Developer ID and notarized by Apple.
 4. Quit any older copy of FrameBridge. Unzip the download, drag **映桥.app** to **Applications**, then open it there. Finder may show the localized name **FrameBridge**. If macOS cannot verify the developer, stop and check that you downloaded the official app package.
 
 <details>
 <summary>Optional · Verify the ZIP with SHA-256</summary>
 
-Download the [checksum file](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip.sha256) and save it beside the ZIP. Open Terminal in that folder and run the command below. Look for `OK`. If verification fails, stop and download both files again before installing.
+Download the [checksum file](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip.sha256) and save it beside the ZIP. Open Terminal in that folder and run the command below. Look for `OK`. If verification fails, stop and download both files again before installing.
 
 ```sh
-shasum -a 256 -c FrameBridge-1.0.8-macOS-arm64.zip.sha256
+shasum -a 256 -c FrameBridge-1.0.13-macOS-arm64.zip.sha256
 ```
 
 </details>
@@ -37,14 +37,16 @@ To change the app language, choose **… → Language… → English → Done**.
 
 <img src="Images/Resolve.en.png" width="354" alt="FrameBridge panel in Resolve mode showing Output device released and No output">
 
-FrameBridge starts in **Resolve** mode with the device free. **No output** is expected. The examples in this guide show 60 fps. A fresh installation starts at **24 fps**.
+FrameBridge starts in **Resolve** mode with the device free. **No output** is expected. A fresh install selects **60 fps** with **Prefer Low Latency** on. Updates preserve saved choices.
+
+**Keep extended desktop between modes** is optional and off by default. Choose **Not Now** to dismiss the tip. **How It Works** opens instructions without changing any setting. You can read them later under **… → Switching with Resolve**.
 
 1. **Check the signal path.** Choose **… → Test Pattern**. Look for color bars, a grayscale ramp and a moving cyan bar. The pattern needs no screen recording permission. Turn **Test Pattern** off when you are ready.
 2. **Start the desktop.** Click **Extend**. If prompted, click **Set Up Screen Recording…** and allow FrameBridge in **System Settings → Privacy & Security → Screen & System Audio Recording**. If macOS asks you to reopen the app, do so and click **Extend** again.
 3. **Place the desktop.** Choose **… → Arrange Displays…**. In the macOS display arrangement, drag **映桥 · FrameBridge** to the side where the monitor sits. If the monitor is on your left, put its rectangle to the left of the main display. Drag a window through that edge to test the arrangement.
-4. **Choose a frame rate.** If your monitor supports 1080p60, click the rate at the bottom right and choose **1080p60** for smoother pointer movement. Changing the rate can reconnect the virtual display, so set it before arranging project windows.
+4. **Choose a frame rate.** If your monitor cannot display 1080p60, click the rate at the bottom right and try **1080p24**. Changing the rate can reconnect the virtual display, so set it before arranging project windows.
 
-<img src="Images/Panel.en.png" width="354" alt="Extend mode showing Extended desktop, a measured rate of 60.00 fps, 1080p SDR and a selected rate of 60 fps">
+<img src="Images/Panel.en.png" width="354" alt="Extend mode showing Extended desktop, a measured rate of 59.97 fps, 1080p SDR and a selected rate of 60 fps">
 
 ## Choose a display mode
 
@@ -60,21 +62,29 @@ Click a mode or drag the selector and release it over the mode you want. To canc
 
 **Mirror.** Check the display name and dismiss private notifications before selecting it. The monitor shows visible windows, the pointer and notifications. FrameBridge preserves the source aspect ratio and adds black bars if needed. The Mirror menu captures the selected screen directly without creating a virtual display or joining a system mirror group. While Extend is active, you can also change the mirroring assignment of **映桥 · FrameBridge** in macOS Displays settings. To mirror a phone display provided by More Display, explicitly select it in FrameBridge’s **Mirror** menu.
 
-**If another display goes black briefly during a switch**, enable **… → Keep extended desktop between modes** and use Extend once. Mirror and Resolve can then reuse the same desktop when you switch back. The pointer and windows can still enter that desktop while it is out of view. This option is off by default. Turn it off, put your Mac to sleep or quit FrameBridge to remove an idle desktop. Adding, removing or changing a display mode can still cause a brief interruption.
+**Other displays.** When possible, FrameBridge keeps a connected display’s existing signal format as the virtual desktop comes online. To reduce repeated reconnections, enable **… → Keep extended desktop between modes** and use Extend once. Mirror and Resolve can then reuse the same desktop when you switch back. The pointer and windows can still enter that desktop while it is out of view. This option is off by default. Turn it off, put your Mac to sleep or quit FrameBridge to remove an idle desktop. Adding, removing or changing a display mode can still cause a brief interruption.
 
 > **Waiting to mirror** means the selected display may go live when the device or permission becomes available. Click **Cancel** in the panel or right-click the menu bar icon and choose **Cancel pending mirroring** to prevent that. If the source disconnects, select it again after reconnecting.
 
 ### Switch to DaVinci Resolve
 
-- **Manual switching.** Click **Resolve** in FrameBridge before returning to your editing project. Wait for **Output device released**. FrameBridge may bring an already running Resolve to the front. It leaves your projects and preferences untouched.
-- **Automatic switching.** Choose **… → Switch automatically with Resolve**. FrameBridge releases the UltraStudio when Resolve starts and restores **Extend** when Resolve quits completely. Closing a project or switching apps leaves Resolve running. Selecting a mode manually turns off automatic switching. On the next FrameBridge launch, the device starts free again.
-- **If Resolve keeps the device in the background**, save your work and close the project using the device or quit Resolve. If you want Resolve to release output while idle, review its video I/O preferences. That setting affects other applications too.
+**One click.** Choose **Resolve** in FrameBridge. Wait for **Output device released**, then return to your project. A manual click can bring a running Resolve to the front. Opening the menu bar panel again leaves the current app alone.
 
-For critical color work, use Resolve’s native video output. The extended desktop passes through macOS color management and screen capture.
+**Switch with a project open (optional).** Keep a window on the extended desktop while you grade. Bring Resolve to the front for native monitoring. Switch to another app to see the same desktop again.
+
+1. Check that Resolve can already send your project to the UltraStudio. In **DaVinci Resolve → Preferences → System → Video and Audio I/O**, enable **Release video device when not in focus** and save.
+2. In FrameBridge, enable **… → Keep extended desktop between modes**. Click **Extend** once and wait for your desktop to appear on the monitor.
+3. Switch to Resolve and back with **⌘ Tab** or swipe between full-screen apps. The frontmost app must change. FrameBridge resumes the extended desktop once the UltraStudio is free. If it is still busy, check the Resolve preference and any other app using the device. You can cancel a pending request in the panel.
+
+<img src="Images/Switching.en.png" width="354" alt="Switching with Resolve guide in FrameBridge showing the two settings and when to choose Extend">
+
+The Resolve preference affects **every** switch to another app. Leave it off if you need continuous project monitoring. While the desktop is hidden, windows and the pointer can still move onto it. Check what will be visible before switching away, especially if a client or recorder receives the feed. This setup restores an independent extended desktop only. For color decisions, use Resolve’s native output.
+
+**Switch on launch and quit.** The separate **… → Switch automatically with Resolve** option reserves the device while Resolve is running and restores Extend when it quits. Leave it off for the workflow above. Choosing a mode manually ends launch-based switching. FrameBridge starts with the device free on its next launch.
 
 ## Use the menu bar and full screen
 
-- **Hide or move the panel.** Click **×** to close the panel. Output continues. Click the menu bar icon to reopen the panel, then drag the title or device icon to move it.
+- **Hide or move the panel.** Click the menu bar icon to open the panel and click again to hide it. **×** also hides it. Output continues. Drag the title or device icon to move the panel.
 - **Use shortcuts.** Right-click or Control-click the menu bar icon to switch modes, choose a mirror source, change latency or automatic switching, or quit. To release the device and close the app, choose **Quit FrameBridge**.
 - **Hide the menu bar in full screen.** Open **… → Menu Bar in Full Screen…** and enable **Automatically Hide in Full Screen**. Enter macOS full screen with the window’s green button. Move the pointer to the very top edge to reveal the menu bar. Close open menus and move away from the menu area to hide it again.
 
@@ -118,6 +128,7 @@ These counters also work with **Test Pattern**. They reset when output restarts.
 | **Test Pattern works, desktop stays blank** | Check screen recording permission, reopen FrameBridge and select **Extend** or reselect the mirror source. |
 | **No signal at higher rates** | Try **1080p24**. Check the selected monitor input and supported formats. For high-rate SDI, check Level A support. |
 | **Occasional black flashes or stutter** | Turn off **Prefer Low Latency** and repeat the same playback. Playback flashes may still occur. Note the frame rate, cable type, monitor format and session counters. The counters alone cannot confirm what appeared on the monitor. |
+| **Desktop stays hidden after leaving Resolve** | Verify both settings above, select **Extend** once and switch to a different app. Resolve must release the device. To keep monitoring in the background, leave its release setting off and close the project or quit Resolve before using Extend. |
 | **Resolve cannot initialize video output** | Click **Resolve** in FrameBridge, wait for release and return to Resolve. If needed, save your work and reopen the project. |
 | **Extend fails after a macOS upgrade** | FrameBridge uses a nonpublic virtual display interface. Check for a compatible release and include the macOS version in any report. |
 

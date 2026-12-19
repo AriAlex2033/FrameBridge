@@ -48,6 +48,10 @@ private final class MirrorCheck: @unchecked Sendable {
         var success = false
         let rectangles = screens.map { CGDisplayBounds($0.id) }
         let modes = screens.map { CGDisplayCopyDisplayMode($0.id)?.ioDisplayModeID }
+        func signals() -> [ExternalSignal?] {
+            zip(screens, modes).map { ExternalSignal.read($0.0.id, $0.1) }
+        }
+        let originalSignals = signals()
         func extensions() -> [UInt32] {
             var ids = [UInt32](repeating: 0, count: 32)
             var count: UInt32 = 0
@@ -77,6 +81,7 @@ private final class MirrorCheck: @unchecked Sendable {
                       extensions() == (sink.map { [$0] } ?? []) else { continue }
                 guard screens.map({CGDisplayBounds($0.id)}) == rectangles,
                       screens.map({CGDisplayCopyDisplayMode($0.id)?.ioDisplayModeID}) == modes,
+                      signals() == originalSignals,
                       before == screens.map({CGDisplayCopyColorSpace($0.id).copyICCData() as Data?}),
                       CGMainDisplayID() == main, sink.map({FBDesktopIsExtended($0)}) ?? true
                     else { throw ColorFailure("Other screen geometry, profile or mode changed") }
@@ -140,6 +145,6 @@ private final class MirrorCheck: @unchecked Sendable {
         try? await Task.sleep(for:.milliseconds(500))
         let same = main == CGMainDisplayID() && before == screens.map { CGDisplayCopyColorSpace($0.id).copyICCData() as Data? }
         print("original profiles and main unchanged", same, "detached",color.display == nil)
-        exit(same && success && color.display == nil ? 0 : 1)
+        exit(same && signals() == originalSignals && success && color.display == nil ? 0 : 1)
     }
 }

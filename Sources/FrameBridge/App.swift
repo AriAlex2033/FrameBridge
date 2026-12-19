@@ -51,7 +51,8 @@ import Hardware
 @MainActor final class ControlWindow: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { !anchored }
-    var anchored = false
+    var anchor: StatusAnchor?
+    var anchored: Bool { anchor != nil }
     var dismiss: (() -> Void)?
     var prepareDrag: (() -> Void)?
 
@@ -94,18 +95,22 @@ import Hardware
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private lazy var controller = Controller()
     private lazy var window = ControlWindow()
+    private let presentation = PanelPresentation()
     private var item: NSStatusItem?
     private var lastStandaloneTopLeft: NSPoint? = UserDefaults.standard.string(forKey: "controlTopLeft").map(NSPointFromString)
-    private struct Entrance {
+    private struct Transition {
         let link: CADisplayLink
         let start: CFTimeInterval
-        let iconX: CGFloat
+        let motion: StatusPanelMotion
+        var pose: StatusPanelMotion.Pose
         var target: NSRect
     }
-    private var entrance: Entrance?
+    private var transition: Transition?
     private var dismissing = false
+    private var outsideClick: Any?
     private var shutdown = Shutdown()
     private var activity: NSObjectProtocol?
+    private var outputReopenDeadline: TimeInterval = 0
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -119,11 +124,13 @@ import Hardware
         window.delegate = self
         window.prepareDrag = { [weak self] in
             guard let self else { return }
-            finishEntrance()
+            finishTransition()
             if window.anchored { detach() }
         }
         window.dismiss = { [weak self] in self?.hide() }
-        let root = Panel(controller: controller, close: { [weak self] in self?.hide() },
+        presentation.update(for: window.screen ?? .main, anchor: nil)
+        let root = Panel(controller: controller, presentation: presentation,
+                         close: { [weak self] in self?.hide() },
                          quit: { [weak self] in self?.requestQuit() })
             .onGeometryChange(for: CGSize.self) { $0.size } action: { [weak self] size in
                 self?.resize(size)
@@ -131,7 +138,11 @@ import Hardware
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []
         window.contentView = PanelViewport(host: hosting, size: window.frame.size)
-        controller.takeFocus = { [weak self] in self?.window.makeKeyAndOrderFront(nil) }
+        controller.takeFocus = { [weak self] in
+            guard let self, self.window.isVisible else { return }
+            self.window.makeKeyAndOrderFront(nil)
+        }
+        controller.requestForeground = { [weak self] in self?.activateForOutput() }
         controller.closePanel = { [weak self] in self?.hide() }
         controller.onTransition = { [weak self] phase in self?.indicate(phase) }
         indicate(controller.phase)
@@ -143,15 +154,15 @@ import Hardware
     private func resize(_ size: CGSize) {
         guard size.height > 90 else { return }
         let height = ceil(size.height)
-        var rect = entrance?.target ?? window.frame
+        var rect = transition?.target ?? window.frame
         guard abs(rect.height - height) > 0.25 else { return }
         rect.origin.y = rect.maxY - height
         rect.size.height = height
         if let screen = window.screen { rect = constrained(rect, to: screen.visibleFrame) }
         (window.contentView as? PanelViewport)?.setLayoutSize(rect.size)
-        if let animation = entrance {
-            entrance?.target = rect
-            drawEntrance(at: CACurrentMediaTime() - animation.start)
+        if let animation = transition {
+            transition?.target = rect
+            draw(animation.pose, target: rect)
         } else {
             window.setFrame(rect, display: true)
             window.invalidateShadow()
@@ -170,7 +181,8 @@ import Hardware
 
     private func showControlWindow() {
         guard shutdown.isRunning else { return }
-        if window.anchored { hide() }
+        controller.panelRequested()
+        if window.anchored { hide(explicitly: false) }
         if window.isVisible {
             NSApp.activate()
             window.makeKeyAndOrderFront(nil)
@@ -189,13 +201,22 @@ import Hardware
     }
 
     private func detach() {
-        window.anchored = false
+        stopWatchingOutsideClicks()
+        window.anchor = nil
         window.level = .normal
-        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .canJoinAllApplications]
     }
 
     func windowDidMove(_ notification: Notification) {
         rememberPosition()
+    }
+
+    func windowDidChangeScreen(_ notification: Notification) {
+        presentation.update(for: window.screen, anchor: window.anchor)
+    }
+
+    func applicationDidChangeScreenParameters(_ notification: Notification) {
+        presentation.update(for: window.screen, anchor: window.anchor)
     }
 
     private func rememberPosition() {
@@ -234,67 +255,86 @@ import Hardware
         }
     }
 
-    private func hide() {
+    private func hide(explicitly: Bool = true) {
         guard !dismissing else { return }
+        stopWatchingOutsideClicks()
         dismissing = true
         defer { dismissing = false }
         rememberPosition()
-        if window.isVisible { UserDefaults.standard.set(true, forKey: Panel.tipKey) }
+        let wasVisible = window.isVisible
         window.orderOut(nil)
-        finishEntrance()
+        finishTransition()
+        if wasVisible { presentation.didHide(explicitly: explicitly) }
     }
 
-    private func finishEntrance() {
-        guard let animation = entrance else { return }
-        entrance = nil
+    private func finishTransition() {
+        guard let animation = transition else { return }
+        transition = nil
         animation.link.invalidate()
         window.setFrame(animation.target, display: window.isVisible)
         window.invalidateShadow()
         window.alphaValue = 1
+        window.ignoresMouseEvents = false
     }
 
-    private func presentAnchored(at frame: NSRect, iconX: CGFloat, screen: NSScreen) {
-        finishEntrance()
+    private func animate(closing: Bool, to frame: NSRect, screen: NSScreen) {
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            if closing { hide(); return }
+            finishTransition()
             window.setFrame(frame, display: true)
             window.invalidateShadow()
-        } else {
-            let link = screen.displayLink(target: self, selector: #selector(stepEntrance(_:)))
-            entrance = Entrance(link: link, start: CACurrentMediaTime(), iconX: iconX, target: frame)
-            drawEntrance(at: 0)
-            link.add(to: .main, forMode: .common)
-        }
-        window.makeKeyAndOrderFront(nil)
-    }
-
-    @objc private func stepEntrance(_ link: CADisplayLink) {
-        guard let animation = entrance, animation.link === link else { return }
-        guard window.isVisible, window.anchored else { finishEntrance(); return }
-        drawEntrance(at: max(0, link.targetTimestamp - animation.start))
-    }
-
-    private func drawEntrance(at t: CFTimeInterval) {
-        guard let animation = entrance else { return }
-        // Settle at the first return to 100%; a second, subpixel oscillation
-        // would look like a one-point flicker when rounded to window frames.
-        guard t < 0.29, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
-            finishEntrance()
             return
         }
-        // Underdamped step response, from 74% to a single 102.2% peak at
-        // 170 ms. Move the top edge down through the six-point menu gap.
-        let phase = 18.5 * t
-        let spring = exp(-14.6 * t) * (cos(phase) + (14.6 / 18.5) * sin(phase))
-        let scale = 1 - 0.26 * spring
-        let frame = animation.target
-        // Keep the point just below the icon fixed in X even at a screen edge
-        // where the panel has been shifted away from the center of the icon.
-        let size = NSSize(width: (frame.width * scale).rounded(), height: (frame.height * scale).rounded())
-        let left = animation.iconX + (frame.minX - animation.iconX) * (size.width / frame.width)
-        let top = frame.maxY + 6 * max(0, spring)
-        let rect = NSRect(x: left.rounded(), y: top.rounded() - size.height, width: size.width, height: size.height)
-        let fade = max(0, 1 - t / 0.14)
-        window.alphaValue = 1 - 0.9 * fade * fade
+        let initial = transition?.pose ?? (closing ? .open : .init(contraction: 1, opacity: 0.10))
+        transition?.link.invalidate()
+        let link = screen.displayLink(target: self, selector: #selector(stepTransition(_:)))
+        let motion = StatusPanelMotion(closing: closing, initial: initial)
+        transition = Transition(link: link, start: CACurrentMediaTime(), motion: motion, pose: initial, target: frame)
+        window.ignoresMouseEvents = closing
+        draw(initial, target: frame)
+        link.add(to: .main, forMode: .common)
+    }
+
+    private func presentAnchored(at frame: NSRect, screen: NSScreen) {
+        animate(closing: false, to: frame, screen: screen)
+        // Ordering a passive status panel must not switch back to the
+        // application or Stage Manager group that last owned the display.
+        window.orderFrontRegardless()
+        if NSApp.isActive { window.makeKey() }
+        stopWatchingOutsideClicks()
+        // macOS may deliver a global mouse-down for our own status item
+        // before AppKit sends its action. Only the action may toggle it.
+        outsideClick = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) {
+            [weak self] event in
+            guard let self, self.window.anchored, self.window.isVisible else { return }
+            let point = event.window?.convertPoint(toScreen: event.locationInWindow) ?? event.locationInWindow
+            guard event.type == .otherMouseDown || !self.overStatusItem(point) else { return }
+            self.hide(explicitly: false)
+        }
+    }
+
+    private func stopWatchingOutsideClicks() {
+        if let outsideClick { NSEvent.removeMonitor(outsideClick) }
+        outsideClick = nil
+    }
+
+    @objc private func stepTransition(_ link: CADisplayLink) {
+        guard let animation = transition, animation.link === link else { return }
+        guard window.isVisible, window.anchored else { finishTransition(); return }
+        let t = link.targetTimestamp - animation.start
+        guard t < animation.motion.duration, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            if animation.motion.closing { hide() } else { finishTransition() }
+            return
+        }
+        let pose = animation.motion.pose(at: t)
+        transition?.pose = pose
+        draw(pose, target: animation.target)
+    }
+
+    private func draw(_ pose: StatusPanelMotion.Pose, target: NSRect) {
+        guard let anchor = window.anchor else { return }
+        let rect = pose.frame(target, anchoredAt: anchor.x)
+        window.alphaValue = pose.opacity
         if rect != window.frame {
             window.setFrame(rect, display: true)
             window.invalidateShadow()
@@ -303,13 +343,15 @@ import Hardware
 
     @objc private func statusClick(_ button: NSStatusBarButton) {
         guard shutdown.isRunning else { return }
+        controller.panelRequested()
         if let event = NSApp.currentEvent, StatusMenu.shouldOpen(event.type, event.modifierFlags) {
-            if window.anchored && window.isVisible { hide() }
+            if window.anchored && window.isVisible { hide(explicitly: false) }
             let automatic = controller.mode == .auto
             let lowLatency = controller.lowLatency
             let menu = StatusMenu.make(selection: controller.selectedSource, automatic: automatic,
                                        lowLatency: lowLatency, transitioning: controller.switching,
-                                       mirrors: controller.mirrorChoices(), waitingMirror: controller.waitingMirror) { [weak self] action in
+                                       mirrors: controller.mirrorChoices(), waitingMirror: controller.waitingMirror,
+                                       waitingForExtension: controller.waitingForExtension) { [weak self] action in
                 guard let self, self.shutdown.isRunning else { return }
                 switch action {
                 case .open: self.showControlWindow()
@@ -317,7 +359,7 @@ import Hardware
                 case .resolve: self.controller.select(.resolve)
                 case .automatic: self.controller.setAutomatic(!automatic)
                 case .lowLatency: self.controller.setLowLatency(!lowLatency)
-                case .cancelMirror: self.controller.cancelWaitingMirror()
+                case .cancelWaiting: self.controller.cancelWaitingOutput()
                 case .quit: self.requestQuit()
                 }
             }
@@ -327,38 +369,72 @@ import Hardware
         toggle()
     }
 
+    private func statusAnchor(at point: NSPoint, screen: NSScreen, allowProxy: Bool) -> StatusAnchor? {
+        guard let button = item?.button, let owner = button.window else { return nil }
+        let icon = owner.convertToScreen(button.convert(button.bounds, to: nil))
+        // Only an action from the button proves a click on its remote copy.
+        guard allowProxy || screen.frame.intersects(icon) else { return nil }
+        return StatusAnchor(icon: icon, pointer: point, screen: screen.frame, visible: screen.visibleFrame,
+                            barHeight: max(screen.safeAreaInsets.top, NSStatusBar.system.thickness))
+    }
+
+    private func overStatusItem(_ point: NSPoint) -> Bool {
+        // Prefer the live position when another status item has moved ours.
+        if let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }),
+           let current = statusAnchor(at: point, screen: screen, allowProxy: false) {
+            return current.contains(point)
+        }
+        return window.anchor?.contains(point) == true
+    }
+
     private func toggle() {
-        if window.isVisible && window.anchored { hide(); return }
-        if window.isVisible { hide() }
-        guard let button = item?.button, let owner = button.window else {
+        if window.isVisible, window.anchored {
+            guard let screen = window.screen else { hide(); return }
+            animate(closing: transition?.motion.closing != true,
+                    to: transition?.target ?? window.frame, screen: screen)
+            return
+        }
+        if window.isVisible { hide(explicitly: false) }
+        let mouse = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? item?.button?.window?.screen ?? .main,
+              let anchor = statusAnchor(at: mouse, screen: screen, allowProxy: true) else {
             showControlWindow()
             return
         }
-        let target = owner.convertToScreen(button.convert(button.bounds, to: nil))
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? owner.screen ?? .main
-        guard let screen else { showControlWindow(); return }
-        let x = screen.frame.intersects(target) ? target.midX : mouse.x
         var rect = window.frame
-        rect.origin.x = x - rect.width / 2
-        rect.origin.y = screen.visibleFrame.maxY - rect.height - 6
-        window.anchored = true
+        rect.origin.x = anchor.x - rect.width / 2
+        rect.origin.y = anchor.top - rect.height
+        window.anchor = anchor
+        presentation.update(for: screen, anchor: anchor)
         window.level = .popUpMenu
-        window.collectionBehavior = [.transient, .moveToActiveSpace, .fullScreenAuxiliary]
-        presentAnchored(at: constrained(rect, to: screen.visibleFrame), iconX: x, screen: screen)
+        window.collectionBehavior = [.transient, .canJoinAllSpaces, .fullScreenAuxiliary,
+                                     .canJoinAllApplications, .ignoresCycle]
+        presentAnchored(at: constrained(rect, to: screen.visibleFrame), screen: screen)
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        guard window.anchored, window.isVisible else { return }
-        // Let a second click on the same status item reach toggle() before dismissal.
-        if let button = item?.button, let owner = button.window,
-           owner.convertToScreen(button.convert(button.bounds, to: nil)).contains(NSEvent.mouseLocation) {
-            return
-        }
-        hide()
+        guard window.anchored, window.isVisible, !overStatusItem(NSEvent.mouseLocation) else { return }
+        hide(explicitly: false)
+    }
+
+    private func activateForOutput() {
+        guard shutdown.isRunning, let url = NSRunningApplication.current.bundleURL,
+              url.pathExtension == "app" else { return }
+        let config = NSWorkspace.OpenConfiguration()
+        config.activates = true
+        config.createsNewApplicationInstance = false
+        config.promptsUserIfNeeded = false
+        config.addsToRecentItems = false
+        outputReopenDeadline = ProcessInfo.processInfo.systemUptime + 0.75
+        NSWorkspace.shared.openApplication(at: url, configuration: config, completionHandler: nil)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if ProcessInfo.processInfo.systemUptime < outputReopenDeadline {
+            // Do not detach an anchored panel or show a new one for a status-menu action.
+            outputReopenDeadline = 0
+            return false
+        }
         showControlWindow()
         return true
     }

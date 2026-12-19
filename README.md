@@ -1,21 +1,21 @@
 <h1 align="center">FrameBridge</h1>
-<p align="center">Extend or mirror your Mac through an UltraStudio Monitor 3G, then switch back to DaVinci Resolve with one click.</p>
+<p align="center">Extend or mirror your Mac through an UltraStudio Monitor 3G. Switch back to DaVinci Resolve with one click, or let the monitor follow you between apps.</p>
 
-<p align="center"><a href="https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip"><img src="Docs/Images/download-en.svg" width="352" alt="Download FrameBridge 1.0.8 for Mac"></a></p>
+<p align="center"><a href="https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip"><img src="Docs/Images/download-en.svg" width="352" alt="Download FrameBridge 1.0.13 for Mac"></a></p>
 
-<p align="center"><a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.8-en.pdf"><strong>Quick start · PDF</strong></a>　·　<a href="https://arialex2033.github.io/FrameBridge/">Website</a>　·　<a href="#full-user-guide">Full guide</a></p>
+<p align="center"><a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.13-en.pdf"><strong>Quick start · PDF</strong></a>　·　<a href="https://arialex2033.github.io/FrameBridge/">Website</a>　·　<a href="#full-user-guide">Full guide</a></p>
 
 <details>
 <summary><strong>简体中文 · 展开单页图解和完整使用指南</strong></summary>
 
-<p align="center"><strong>用 UltraStudio Monitor 3G 扩展或镜像 Mac 桌面，一键切回达芬奇监看。</strong></p>
+<p align="center"><strong>用 UltraStudio Monitor 3G 扩展或镜像 Mac 桌面。可以一键切回达芬奇，也可以让监视器跟着前台应用切换。</strong></p>
 
-<p align="center"><a href="https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip"><img src="Docs/Images/download-zh.svg" width="352" alt="下载映桥 1.0.8 Mac 版"></a></p>
+<p align="center"><a href="https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip"><img src="Docs/Images/download-zh.svg" width="352" alt="下载映桥 1.0.13 Mac 版"></a></p>
 
-<p align="center"><a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.8-zh.pdf"><strong>快速上手 · 单页 PDF</strong></a>　·　<a href="https://arialex2033.github.io/FrameBridge/?lang=zh">中文介绍页</a>　·　<a href="#映桥完整使用指南">完整教程</a></p>
+<p align="center"><a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.13-zh.pdf"><strong>快速上手 · 单页 PDF</strong></a>　·　<a href="https://arialex2033.github.io/FrameBridge/?lang=zh">中文介绍页</a>　·　<a href="#映桥完整使用指南">完整教程</a></p>
 
 <p align="center">
-  <a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.8-zh.pdf"><img src="Docs/site/FrameBridge-1.0.8-zh.png" width="780" alt="用雷雳线连接上屏卡，接好监视器，安装映桥，检查测试图，再选扩展屏并允许屏幕录制。"></a>
+  <a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.13-zh.pdf"><img src="Docs/site/FrameBridge-1.0.13-zh.png" width="780" alt="用雷雳线连接上屏卡，接好监视器，安装映桥，检查测试图，再选扩展屏并允许屏幕录制。"></a>
 </p>
 
 ## 映桥完整使用指南
@@ -28,27 +28,29 @@
 
 使用 Apple 芯片 Mac 和 macOS 26 或更高版本。用雷雳线连接 UltraStudio Monitor 3G，另一端通过 SDI 或 HDMI 连接监视器。安装 [Blackmagic Desktop Video](https://www.blackmagicdesign.com/support/family/capture-and-playback)，在 Desktop Video Setup 中确认设备可见。请先确认上屏卡没有用于直播或录制。
 
-下载 [Mac 安装包](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip)。1.0.8 正式包使用 Developer ID 签名并通过 Apple 公证。解压安装包，将「映桥.app」拖入「应用程序」。
+下载 [Mac 安装包](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip)。1.0.13 正式包使用 Developer ID 签名并通过 Apple 公证。解压安装包，将「映桥.app」拖入「应用程序」。
 
 <details>
 <summary>可选 · 校验安装包的 SHA-256</summary>
 
-下载[配套校验文件](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip.sha256)，与 ZIP 放在同一文件夹。若两份文件都在「下载」，可在终端运行下面的命令。看到文件名后显示 `OK` 即表示校验通过。校验失败时请停止安装，重新下载同一版本的两个文件。
+下载[配套校验文件](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip.sha256)，与 ZIP 放在同一文件夹。若两份文件都在「下载」，可在终端运行下面的命令。看到文件名后显示 `OK` 即表示校验通过。校验失败时请停止安装，重新下载同一版本的两个文件。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c FrameBridge-1.0.8-macOS-arm64.zip.sha256
+shasum -a 256 -c FrameBridge-1.0.13-macOS-arm64.zip.sha256
 ```
 
 </details>
 
 ### 第一次使用
 
-1. 从「应用程序」打开映桥，按提示授权。启动默认选择「达芬奇」，不占用上屏卡。关闭控制窗口后，仍可从菜单栏上屏卡图标打开面板。
-2. 确认面板显示 UltraStudio Monitor 3G。第一次保留 24 fps，点右上角「…」并开启「测试图」。正常应看到彩条、灰阶和移动的青色短条。测试图无需屏幕录制权限。点击「达芬奇」即可停止。
+首次使用默认 **60 fps**，开启「优先低延迟」，关闭「切换时保留扩展屏」。升级会保留已保存的选择。首次提示可选「暂不开启」直接收起。「查看用法」只打开说明，以后可在「… → 达芬奇切换指南」里再看。
+
+1. 从「应用程序」打开映桥。启动时默认选中「达芬奇」，映桥不占用上屏卡。此时显示「未输出」是正常的。
+2. 确认面板显示 UltraStudio Monitor 3G。点右上角「…」并开启「测试图」。正常应看到彩条、灰阶和移动的青色短条。测试图无需屏幕录制权限。看到彩条后，关闭「测试图」。
 3. 选择「扩展屏」，按提示在系统设置中给「映桥」开启屏幕录制权限。若 macOS 提示重新打开，重开后再次选择「扩展屏」。采集来源限于映桥虚拟屏或指定的镜像屏，包含指针，不采集音频、不存储画面。
 4. 点击「…」里的「排列显示器」，在系统设置里拖动映桥副屏。位置按连接的显示器组合保存。默认情况下，选择「达芬奇」会停止输出并移除映桥显示器，窗口由 macOS 重新安置。
-5. 若监视器支持 1080p60，可点击右下角的帧率选择 60 fps 以获得更流畅的指针。修改帧率会重连虚拟屏，建议在移动工作窗口前完成。默认使用 Rec.709、Gamma 2.4、D65 和 8 位限幅 Y′CbCr 4:2:2。桌面路径包含 macOS 色彩管理与缓冲，调色审看请切回达芬奇原生输出。
+5. 若监视器不支持 1080p60，可点右下角的帧率试一下 1080p24。修改帧率会重连虚拟屏，建议在移动工作窗口前完成。默认使用 Rec.709、Gamma 2.4、D65 和 8 位限幅 Y′CbCr 4:2:2。桌面路径包含 macOS 色彩管理与缓冲，调色审看请切回达芬奇原生输出。
 
 <p>
   <img src="Docs/Images/Resolve.png" width="354" alt="达芬奇待机，上屏卡已释放">
@@ -69,7 +71,7 @@ shasum -a 256 -c FrameBridge-1.0.8-macOS-arm64.zip.sha256
 
 在面板中点「镜像」并选择来源。映桥会直接采集所选屏幕，无需新建显示器或加入系统镜像组。扩展屏已启用时，也可以在「系统设置 → 显示器」选中「映桥 · FrameBridge」，将用途改为某台显示器的镜像。状态行显示当前来源。点「扩展屏」回到独立桌面。镜像会把所选屏幕上的窗口、指针和通知一同送往监视器，非 16∶9 画面按原比例居中并留黑边。
 
-如果切换模式时其他显示器短暂变黑，可打开「… → 切换时保留扩展屏」。先用一次扩展屏，之后切到镜像或达芬奇时，映桥会保留这块桌面，切回时可直接复用。此项默认关闭。保留期间鼠标和窗口仍可能移入看不见的桌面。关闭选项、让 Mac 睡眠或退出映桥可移除闲置的扩展屏。首次接入、移除及更改显示模式时仍可能闪黑。
+连接扩展屏时，映桥会在条件允许时保留其他外接显示器原有的信号格式，减少闪黑。要减少反复连接，也可以打开「… → 切换时保留扩展屏」。先用一次扩展屏，之后切到镜像或达芬奇时，映桥会保留这块桌面，切回时可直接复用。此项默认关闭。保留期间鼠标和窗口仍可能移入看不见的桌面。关闭选项、让 Mac 睡眠或退出映桥可移除闲置的扩展屏。首次接入、移除及更改显示模式时仍可能闪黑。
 
 选择镜像后，如果设备正忙、未接入或缺少权限，面板与右键菜单会显示「等待镜像」及目标屏幕。条件满足后会尝试连接，点「取消」或「取消等待镜像」可回到待机。断开来源后请重新选择。
 
@@ -77,7 +79,7 @@ shasum -a 256 -c FrameBridge-1.0.8-macOS-arm64.zip.sha256
 
 ### 紧凑面板
 
-拖动左上角的设备图标或标题可移动独立窗口，重新打开时会保留位置。点击菜单栏的上屏卡图标，面板会从图标下方滑入，放大并轻微回弹，启用「减少动态效果」时直接显示。独立窗口和菜单栏弹窗使用同一套深浅色界面。面板高度随文字、权限请求和设备状态调整。点击右上角「×」只收起面板，可从「…」或右键点击菜单栏图标选择「退出映桥」，释放设备并关闭应用。
+拖动左上角的设备图标或标题可移动独立窗口，重新打开时会保留位置。点菜单栏的上屏卡图标展开面板，再点一次收起。启用系统的「减弱动态效果」时，面板会直接显示。独立窗口和菜单栏弹窗使用同一套深浅色界面。面板高度随文字、权限请求和设备状态调整。点击右上角「×」只收起面板，可从「…」或右键点击菜单栏图标选择「退出映桥」，释放设备并关闭应用。
 
 右上角「…」里可打开「随达芬奇启动和退出自动切换」。启用后状态行显示「自动」，顶部滑块标出当前信号源。手动选择来源会退出自动模式。关闭自动选项会保留当前选择。每次重启默认让出设备。
 
@@ -103,16 +105,19 @@ shasum -a 256 -c FrameBridge-1.0.8-macOS-arm64.zip.sha256
 
 ### 达芬奇切换
 
-| 模式 | 设备行为 |
-| --- | --- |
-| 扩展屏 | 申请空闲输出。如果其他软件正在占用，会等待释放。 |
-| 镜像 | 从列表选屏，或跟随 macOS 对映桥屏的镜像选择。 |
-| 达芬奇 | 停止送帧并释放设备。如果达芬奇已经打开，手动选择会尝试将其带到前台。映桥不打开项目、不修改首选项。 |
-| 自动 | 达芬奇启动时让出设备，运行期间持续保留给它，完全退出后自动恢复扩展屏。适合日常使用。 |
+**手动切回。** 在映桥里点「达芬奇」，等「上屏卡已释放」后回到项目。手动点击可能会将已经打开的达芬奇带到前台。之后开合映桥菜单栏面板，不会再次把你带回达芬奇。
 
-**两个应用同时运行时，返回达芬奇前请先点映桥的「达芬奇」。** 直接用 ⌘Tab 切回有可能让达芬奇先于 macOS 的前台通知申请视频输出，导致初始化失败。若遇到报错，先让映桥释放上屏卡，再切出并切回达芬奇。仍未恢复时，保存工作后重新打开项目。
+**项目开着，也能自动来回切。** 想在调色间隙用监视器看桌面，可以按下面三步设置。这个功能默认关闭。
 
-达芬奇默认可能在后台持续占用输出。若需要在项目保持打开时使用扩展屏，可在「达芬奇偏好设置 → 系统 → 视频和音频I/O」勾选「若Resolve处于空闲状态，停止从视频I/O卡输出图像」，然后切到其他应用。此选项会影响所有应用之间的前后台切换。调色期间需要保持监看时请保持关闭。此时切回扩展屏需要先关闭使用上屏卡的项目或退出达芬奇。
+1. 确认达芬奇已能通过这张上屏卡输出项目画面。打开达芬奇的「偏好设置 → 系统 → 视频和音频I/O」，勾选「若Resolve处于空闲状态，停止从视频I/O卡输出图像」并保存。
+2. 在映桥中开启「… → 切换时保留扩展屏」，点一次「扩展屏」，等监视器显示桌面。
+3. 用 ⌘ Tab 或触控板手势切换前台应用。回到达芬奇，监视器显示项目画面。切到其他应用，等上屏卡空闲后，刚才的扩展桌面会回来。只移动窗口、前台应用没变时不会触发切换。等待期间可以点「取消」。
+
+<img src="Docs/Images/Switching.png" width="354" alt="映桥内的达芬奇切换指南，列出两个开关和首次选择扩展屏的步骤">
+
+达芬奇里的开关会影响**每一次切到其他应用**的操作。需要持续监看时，请保持它关闭。桌面隐藏期间，窗口和指针仍能移到那块屏幕。接着客户监看或录制设备时，先确认恢复后会显示什么。自动恢复适用于独立扩展桌面。做调色判断时，请用达芬奇的原生输出。
+
+**跟随启动和退出。**「… → 随达芬奇启动和退出自动切换」会在达芬奇运行期间把设备留给它，彻底退出后才恢复扩展屏。上面的前后台切换用不到这个选项。手动选择模式会退出自动模式。
 
 ### 常见问题
 
@@ -121,17 +126,18 @@ shasum -a 256 -c FrameBridge-1.0.8-macOS-arm64.zip.sha256
 | 监视器无信号 | 用 Desktop Video Setup 检查设备，核对线缆和输入，确认设备空闲后用 24 fps 测试图排查。 |
 | 测试图正常，桌面没有画面 | 在「系统设置 → 隐私与安全性 → 屏幕与系统音频录制」检查映桥权限。按系统提示重启应用，再选扩展屏或镜像。 |
 | 仍在等待镜像 | 核对来源、权限和上屏卡占用情况。无需继续等待时点「取消」。 |
+| 切出达芬奇后桌面没回来 | 确认两个开关已开启，先选一次「扩展屏」，再实际切换前台应用。若达芬奇仍在占用设备，需等它释放。希望后台持续监看时，可保存并关闭使用上屏卡的项目或退出达芬奇后再用扩展屏。 |
 | 播放中偶尔整屏闪黑 | 关闭「优先低延迟」再观察。关闭后仍有用户报告闪黑。请在重新连接前记录帧率、信号接口与异常计数，再[提交反馈](https://github.com/AriAlex2033/FrameBridge/issues/new/choose)。 |
 | 关闭面板后仍在输出 | 右键点菜单栏图标，选择「达芬奇」释放设备，或选择「退出映桥」完全关闭。 |
 
 <!-- /guide:zh -->
 
-[独立阅读](Docs/使用指南.md) · [构建与验证](Docs/使用指南.md#构建与验证) · [更新说明](https://github.com/AriAlex2033/FrameBridge/releases/tag/v1.0.8) · [隐私](Docs/PRIVACY.md) · [反馈问题](https://github.com/AriAlex2033/FrameBridge/issues/new/choose) · [贡献指南](.github/CONTRIBUTING.md) · [报告安全问题](.github/SECURITY.md)
+[独立阅读](Docs/使用指南.md) · [构建与验证](Docs/使用指南.md#构建与验证) · [更新说明](https://github.com/AriAlex2033/FrameBridge/releases/tag/v1.0.13) · [隐私](Docs/PRIVACY.md) · [反馈问题](https://github.com/AriAlex2033/FrameBridge/issues/new/choose) · [贡献指南](.github/CONTRIBUTING.md) · [报告安全问题](.github/SECURITY.md)
 
 </details>
 
 <p align="center">
-  <a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.8-en.pdf"><img src="Docs/site/FrameBridge-1.0.8-en.png" width="780" alt="Connect the UltraStudio over Thunderbolt, install FrameBridge, test for color bars and choose Extend. Click to open the one-page PDF."></a>
+  <a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.13-en.pdf"><img src="Docs/site/FrameBridge-1.0.13-en.png" width="780" alt="Connect the UltraStudio over Thunderbolt, install FrameBridge, test for color bars and choose Extend. Click to open the one-page PDF."></a>
 </p>
 
 ## Full user guide
@@ -146,16 +152,16 @@ You need a Mac with Apple silicon running macOS 26 or later, Blackmagic Desktop 
 
 1. Install [Blackmagic Desktop Video](https://www.blackmagicdesign.com/support/family/capture-and-playback). Connect the Mac to the UltraStudio with a Thunderbolt cable, then connect the UltraStudio to the monitor with SDI or HDMI. Select that input on the monitor.
 2. Open **Desktop Video Setup** and check that it lists the UltraStudio Monitor 3G. Close any other application using its video output before testing.
-3. [Download FrameBridge 1.0.8 for Mac](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip). The app in this ZIP is signed with Developer ID and notarized by Apple.
+3. [Download FrameBridge 1.0.13 for Mac](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip). The app in this ZIP is signed with Developer ID and notarized by Apple.
 4. Quit any older copy of FrameBridge. Unzip the download, drag **映桥.app** to **Applications**, then open it there. Finder may show the localized name **FrameBridge**. If macOS cannot verify the developer, stop and check that you downloaded the official app package.
 
 <details>
 <summary>Optional · Verify the ZIP with SHA-256</summary>
 
-Download the [checksum file](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip.sha256) and save it beside the ZIP. Open Terminal in that folder and run the command below. Look for `OK`. If verification fails, stop and download both files again before installing.
+Download the [checksum file](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip.sha256) and save it beside the ZIP. Open Terminal in that folder and run the command below. Look for `OK`. If verification fails, stop and download both files again before installing.
 
 ```sh
-shasum -a 256 -c FrameBridge-1.0.8-macOS-arm64.zip.sha256
+shasum -a 256 -c FrameBridge-1.0.13-macOS-arm64.zip.sha256
 ```
 
 </details>
@@ -166,14 +172,16 @@ To change the app language, choose **… → Language… → English → Done**.
 
 <img src="Docs/Images/Resolve.en.png" width="354" alt="FrameBridge panel in Resolve mode showing Output device released and No output">
 
-FrameBridge starts in **Resolve** mode with the device free. **No output** is expected. The examples in this guide show 60 fps. A fresh installation starts at **24 fps**.
+FrameBridge starts in **Resolve** mode with the device free. **No output** is expected. A fresh install selects **60 fps** with **Prefer Low Latency** on. Updates preserve saved choices.
+
+**Keep extended desktop between modes** is optional and off by default. Choose **Not Now** to dismiss the tip. **How It Works** opens instructions without changing any setting. You can read them later under **… → Switching with Resolve**.
 
 1. **Check the signal path.** Choose **… → Test Pattern**. Look for color bars, a grayscale ramp and a moving cyan bar. The pattern needs no screen recording permission. Turn **Test Pattern** off when you are ready.
 2. **Start the desktop.** Click **Extend**. If prompted, click **Set Up Screen Recording…** and allow FrameBridge in **System Settings → Privacy & Security → Screen & System Audio Recording**. If macOS asks you to reopen the app, do so and click **Extend** again.
 3. **Place the desktop.** Choose **… → Arrange Displays…**. In the macOS display arrangement, drag **映桥 · FrameBridge** to the side where the monitor sits. If the monitor is on your left, put its rectangle to the left of the main display. Drag a window through that edge to test the arrangement.
-4. **Choose a frame rate.** If your monitor supports 1080p60, click the rate at the bottom right and choose **1080p60** for smoother pointer movement. Changing the rate can reconnect the virtual display, so set it before arranging project windows.
+4. **Choose a frame rate.** If your monitor cannot display 1080p60, click the rate at the bottom right and try **1080p24**. Changing the rate can reconnect the virtual display, so set it before arranging project windows.
 
-<img src="Docs/Images/Panel.en.png" width="354" alt="Extend mode showing Extended desktop, a measured rate of 60.00 fps, 1080p SDR and a selected rate of 60 fps">
+<img src="Docs/Images/Panel.en.png" width="354" alt="Extend mode showing Extended desktop, a measured rate of 59.97 fps, 1080p SDR and a selected rate of 60 fps">
 
 ### Choose a display mode
 
@@ -189,21 +197,29 @@ Click a mode or drag the selector and release it over the mode you want. To canc
 
 **Mirror.** Check the display name and dismiss private notifications before selecting it. The monitor shows visible windows, the pointer and notifications. FrameBridge preserves the source aspect ratio and adds black bars if needed. The Mirror menu captures the selected screen directly without creating a virtual display or joining a system mirror group. While Extend is active, you can also change the mirroring assignment of **映桥 · FrameBridge** in macOS Displays settings. To mirror a phone display provided by More Display, explicitly select it in FrameBridge’s **Mirror** menu.
 
-**If another display goes black briefly during a switch**, enable **… → Keep extended desktop between modes** and use Extend once. Mirror and Resolve can then reuse the same desktop when you switch back. The pointer and windows can still enter that desktop while it is out of view. This option is off by default. Turn it off, put your Mac to sleep or quit FrameBridge to remove an idle desktop. Adding, removing or changing a display mode can still cause a brief interruption.
+**Other displays.** When possible, FrameBridge keeps a connected display’s existing signal format as the virtual desktop comes online. To reduce repeated reconnections, enable **… → Keep extended desktop between modes** and use Extend once. Mirror and Resolve can then reuse the same desktop when you switch back. The pointer and windows can still enter that desktop while it is out of view. This option is off by default. Turn it off, put your Mac to sleep or quit FrameBridge to remove an idle desktop. Adding, removing or changing a display mode can still cause a brief interruption.
 
 > **Waiting to mirror** means the selected display may go live when the device or permission becomes available. Click **Cancel** in the panel or right-click the menu bar icon and choose **Cancel pending mirroring** to prevent that. If the source disconnects, select it again after reconnecting.
 
 #### Switch to DaVinci Resolve
 
-- **Manual switching.** Click **Resolve** in FrameBridge before returning to your editing project. Wait for **Output device released**. FrameBridge may bring an already running Resolve to the front. It leaves your projects and preferences untouched.
-- **Automatic switching.** Choose **… → Switch automatically with Resolve**. FrameBridge releases the UltraStudio when Resolve starts and restores **Extend** when Resolve quits completely. Closing a project or switching apps leaves Resolve running. Selecting a mode manually turns off automatic switching. On the next FrameBridge launch, the device starts free again.
-- **If Resolve keeps the device in the background**, save your work and close the project using the device or quit Resolve. If you want Resolve to release output while idle, review its video I/O preferences. That setting affects other applications too.
+**One click.** Choose **Resolve** in FrameBridge. Wait for **Output device released**, then return to your project. A manual click can bring a running Resolve to the front. Opening the menu bar panel again leaves the current app alone.
 
-For critical color work, use Resolve’s native video output. The extended desktop passes through macOS color management and screen capture.
+**Switch with a project open (optional).** Keep a window on the extended desktop while you grade. Bring Resolve to the front for native monitoring. Switch to another app to see the same desktop again.
+
+1. Check that Resolve can already send your project to the UltraStudio. In **DaVinci Resolve → Preferences → System → Video and Audio I/O**, enable **Release video device when not in focus** and save.
+2. In FrameBridge, enable **… → Keep extended desktop between modes**. Click **Extend** once and wait for your desktop to appear on the monitor.
+3. Switch to Resolve and back with **⌘ Tab** or swipe between full-screen apps. The frontmost app must change. FrameBridge resumes the extended desktop once the UltraStudio is free. If it is still busy, check the Resolve preference and any other app using the device. You can cancel a pending request in the panel.
+
+<img src="Docs/Images/Switching.en.png" width="354" alt="Switching with Resolve guide in FrameBridge showing the two settings and when to choose Extend">
+
+The Resolve preference affects **every** switch to another app. Leave it off if you need continuous project monitoring. While the desktop is hidden, windows and the pointer can still move onto it. Check what will be visible before switching away, especially if a client or recorder receives the feed. This setup restores an independent extended desktop only. For color decisions, use Resolve’s native output.
+
+**Switch on launch and quit.** The separate **… → Switch automatically with Resolve** option reserves the device while Resolve is running and restores Extend when it quits. Leave it off for the workflow above. Choosing a mode manually ends launch-based switching. FrameBridge starts with the device free on its next launch.
 
 ### Use the menu bar and full screen
 
-- **Hide or move the panel.** Click **×** to close the panel. Output continues. Click the menu bar icon to reopen the panel, then drag the title or device icon to move it.
+- **Hide or move the panel.** Click the menu bar icon to open the panel and click again to hide it. **×** also hides it. Output continues. Drag the title or device icon to move the panel.
 - **Use shortcuts.** Right-click or Control-click the menu bar icon to switch modes, choose a mirror source, change latency or automatic switching, or quit. To release the device and close the app, choose **Quit FrameBridge**.
 - **Hide the menu bar in full screen.** Open **… → Menu Bar in Full Screen…** and enable **Automatically Hide in Full Screen**. Enter macOS full screen with the window’s green button. Move the pointer to the very top edge to reveal the menu bar. Close open menus and move away from the menu area to hide it again.
 
@@ -247,6 +263,7 @@ These counters also work with **Test Pattern**. They reset when output restarts.
 | **Test Pattern works, desktop stays blank** | Check screen recording permission, reopen FrameBridge and select **Extend** or reselect the mirror source. |
 | **No signal at higher rates** | Try **1080p24**. Check the selected monitor input and supported formats. For high-rate SDI, check Level A support. |
 | **Occasional black flashes or stutter** | Turn off **Prefer Low Latency** and repeat the same playback. Playback flashes may still occur. Note the frame rate, cable type, monitor format and session counters. The counters alone cannot confirm what appeared on the monitor. |
+| **Desktop stays hidden after leaving Resolve** | Verify both settings above, select **Extend** once and switch to a different app. Resolve must release the device. To keep monitoring in the background, leave its release setting off and close the project or quit Resolve before using Extend. |
 | **Resolve cannot initialize video output** | Click **Resolve** in FrameBridge, wait for release and return to Resolve. If needed, save your work and reopen the project. |
 | **Extend fails after a macOS upgrade** | FrameBridge uses a nonpublic virtual display interface. Check for a compatible release and include the macOS version in any report. |
 
@@ -260,12 +277,12 @@ To uninstall, restore your preferred full-screen menu bar setting first. Choose 
 
 <!-- /guide:en -->
 
-[Standalone guide](Docs/User-Guide.md) · [Privacy](Docs/PRIVACY.md) · [Release notes](https://github.com/AriAlex2033/FrameBridge/releases/tag/v1.0.8)
+[Standalone guide](Docs/User-Guide.md) · [Privacy](Docs/PRIVACY.md) · [Release notes](https://github.com/AriAlex2033/FrameBridge/releases/tag/v1.0.13)
 
 <details>
 <summary>Build from source and contribute · 源码构建与贡献</summary>
 
-Install full Xcode on an Apple silicon Mac. These checks do not require output hardware. The local build uses an ad hoc signature. The [Mac download](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.8/FrameBridge-1.0.8-macOS-arm64.zip) is Developer ID signed and Apple notarized.
+Install full Xcode on an Apple silicon Mac. These checks do not require output hardware. The local build uses an ad hoc signature. The [Mac download](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip) is Developer ID signed and Apple notarized.
 
 在 Apple 芯片 Mac 上安装完整版 Xcode。以下命令不需要连接上屏卡，本地构建使用临时签名。
 

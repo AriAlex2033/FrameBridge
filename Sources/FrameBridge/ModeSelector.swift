@@ -130,6 +130,7 @@ struct ModeSelector: View {
             if !opaque {
                 Capsule().fill(.clear)
                     .glassEffect(.clear, in: .capsule)
+                    .overlay { GlassReflection(style: .lens) }
                     .overlay {
                         Capsule().strokeBorder(
                             AngularGradient(colors: [.white.opacity(0.14), .white.opacity(0.9),

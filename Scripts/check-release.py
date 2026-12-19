@@ -48,10 +48,14 @@ for lang, locale in [('en', 'en'), ('zh', 'zh-CN')]:
                 or not 0 <= content.find(f'download-{lang}.svg') < content.find(pdf)
                 or f'Docs/site/{guide}.png' not in content):
             errors.append(f'Check the {lang} download and PDF links in {name}')
-for package in [mac, f'FrameBridge-{version}-source.zip']:
-    if not re.search(r'^[0-9a-f]{64}  ' + re.escape(package) + '$',
-                     (site / 'SHA256SUMS.txt').read_text(encoding='utf-8'), re.M):
-        errors.append(f'Missing checksum for {package}')
+# The source ZIP contains this exact checkout. Its own digest belongs beside
+# the archive on the release, so including it here would be self-referential.
+sums = (site / 'SHA256SUMS.txt').read_text(encoding='utf-8')
+source_sum = url.removesuffix(mac) + f'FrameBridge-{version}-source.zip.sha256'
+if not re.search(r'^[0-9a-f]{64}  ' + re.escape(mac) + '$', sums, re.M):
+    errors.append(f'Missing checksum for {mac}')
+if f'href="{source_sum}"' not in page or source_sum not in sums:
+    errors.append('Link the source checksum from both the website and SHA256SUMS.txt')
 
 for doc in [*root.glob('*.md'), *(root / 'Docs').rglob('*.md'), *(root / '.github').glob('*.md')]:
     for target in re.findall(r'(?:\]\(|(?:src|href)=")([^)"\s]+)', doc.read_text(encoding='utf-8')):

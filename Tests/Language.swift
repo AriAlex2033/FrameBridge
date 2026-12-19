@@ -71,7 +71,13 @@ import Foundation
             }
         }
         let menuBarKeys = [
-            "等待镜像 · %@", "取消等待镜像",
+            "等待镜像 · %@", "取消等待镜像", "取消等待扩展屏", "达芬奇切换指南",
+            "切换时保留扩展屏", "切到达芬奇时保留扩展屏和窗口位置，减少外屏闪黑。鼠标和窗口仍可移入隐藏的桌面。",
+            "勾选「%@」并保存。切到其他应用即释放上屏卡。",
+            "可选", "暂不开启", "查看用法", "关闭后，点菜单栏图标可重新打开映桥。",
+            "在达芬奇和桌面之间切换时，可保留窗口位置，减少外屏闪黑。需要时再从「…」开启。",
+            "在「…」中开启「%@」，再点一次「%@」。切到达芬奇看项目画面，离开后，上屏卡空闲时会自动恢复桌面。",
+            "偏好设置 › 系统 › 视频和音频I/O", "若Resolve处于空闲状态，停止从视频I/O卡输出图像",
             "本次输出 · 迟到 %@ · 丢帧 %@ · 跳过 %@", "%@（其中启动 %@）", "打开面板", "退出映桥", "全屏菜单栏", "全屏时自动隐藏",
             "此设置适用于所有显示器上的全屏窗口。将指针移到屏幕最顶边显示菜单栏，移出菜单区域后自动收起。",
             "重新载入菜单栏…", "重新载入菜单栏？",
@@ -122,6 +128,12 @@ import Foundation
             try check(question.hasSuffix("?") || question.hasSuffix("？"), "Reload prompt in \(language)")
             try check(L10n.text("重新载入") != L10n.text("取消"), "Reload and cancel buttons in \(language)")
             try check(AppLanguage.system.title == L10n.text("跟随系统"), "System menu title")
+            let release = L10n.text("若Resolve处于空闲状态，停止从视频I/O卡输出图像")
+            let guide = L10n.text("勾选「%@」并保存。切到其他应用即释放上屏卡。", release)
+            try check(guide.contains(release) && !guide.contains("%@"), "Resolve setting in \(language)")
+            let step = L10n.text("在「…」中开启「%@」，再点一次「%@」。切到达芬奇看项目画面，离开后，上屏卡空闲时会自动恢复桌面。",
+                                 L10n.text("切换时保留扩展屏"), L10n.text("扩展屏"))
+            try check(step.contains(L10n.text("扩展屏")) && step.contains(L10n.text("切换时保留扩展屏")) && !step.contains("%@"), "Extend action in \(language)")
             for (key, row) in entries {
                 let expected = language == .simplified ? key : row[index]
                 try check(L10n.text(key) == expected, "Wrong \(language) lookup for \(key)")

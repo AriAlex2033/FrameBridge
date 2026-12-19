@@ -27,6 +27,22 @@ extension L10n {
     }
 
     static let statusStrings: [String: [String]] = [
+        "等待上屏卡释放": [
+            "Waiting for video output", "等待視訊裝置釋出", "映像出力の解放待ち", "영상 출력 장치 대기 중",
+            "En attente de la sortie vidéo", "Esperando la salida de vídeo", "Warten auf Videoausgabe",
+            "Aguardando saída de vídeo", "In attesa dell’uscita video"
+        ],
+        "设备空闲后映桥会自动接手。要保持项目打开，请先在达芬奇中开启失焦释放。": [
+            "FrameBridge will start when the device is free. To keep the project open, let Resolve release the device when it loses focus.",
+            "裝置可用時映橋會自動接手。要保持專案開啟，請先讓達芬奇在失去焦點時釋出裝置。",
+            "デバイスが空くと自動で開始します。プロジェクトを開いたまま使うには、Resolve が非アクティブのときにデバイスを解放する設定を有効にしてください。",
+            "장치가 비면 자동으로 시작합니다. 프로젝트를 열어 둔 채 사용하려면 Resolve가 포커스를 잃을 때 장치를 해제하도록 설정하세요.",
+            "FrameBridge démarrera dès que le périphérique sera libre. Pour garder le projet ouvert, autorisez Resolve à libérer le périphérique en arrière-plan.",
+            "FrameBridge se iniciará cuando el dispositivo quede libre. Para mantener el proyecto abierto, permite que Resolve lo libere al perder el foco.",
+            "FrameBridge startet, sobald das Gerät frei ist. Damit das Projekt geöffnet bleiben kann, muss Resolve das Gerät im Hintergrund freigeben.",
+            "O FrameBridge iniciará quando o dispositivo estiver livre. Para manter o projeto aberto, permita que o Resolve libere o dispositivo ao perder o foco.",
+            "FrameBridge si avvierà appena il dispositivo sarà libero. Per tenere aperto il progetto, consenti a Resolve di rilasciare il dispositivo in background."
+        ],
         // Signal verification and frame statistics
         "核验中": [
             "Verifying", "驗證中", "確認中", "확인 중",
@@ -190,13 +206,17 @@ extension L10n {
             "Liberando dispositivo de saída",
             "Rilascio del dispositivo di uscita"
         ],
-        "正在移除映桥扩展屏。": [
-            "Removing the FrameBridge display.", "正在移除映橋延伸顯示器。", "FrameBridge の拡張ディスプレイを取り外しています。", "FrameBridge 확장 디스플레이를 제거하고 있습니다.",
-            "Suppression de l’écran étendu de FrameBridge.",
-            "Eliminando la pantalla ampliada de FrameBridge.",
-            "Das erweiterte FrameBridge-Display wird entfernt.",
-            "Removendo a tela estendida do FrameBridge.",
-            "Rimozione dello schermo esteso di FrameBridge."
+        "正在保留扩展桌面和窗口。": [
+            "Keeping the extended desktop and its windows in place.", "正在保留延伸桌面和視窗。",
+            "拡張デスクトップとウインドウを維持しています。", "확장 데스크톱과 창을 그대로 유지합니다.",
+            "Le bureau étendu et ses fenêtres restent en place.", "Se mantienen el escritorio ampliado y sus ventanas.",
+            "Der erweiterte Schreibtisch und seine Fenster bleiben erhalten.", "A mesa estendida e suas janelas serão mantidas.",
+            "La scrivania estesa e le sue finestre restano al loro posto."
+        ],
+        "正在停止画面输出。": [
+            "Stopping video output.", "正在停止影像輸出。", "映像出力を停止しています。", "영상 출력을 중지하는 중입니다.",
+            "Arrêt de la sortie vidéo.", "Deteniendo la salida de vídeo.", "Die Videoausgabe wird beendet.",
+            "Parando a saída de vídeo.", "Interruzione dell’uscita video."
         ],
         "设备停止时返回 %@，请刷新状态。": [
             "The device returned %@ when stopping. Refresh its status.",

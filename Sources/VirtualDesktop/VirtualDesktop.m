@@ -1,6 +1,7 @@
 #import "VirtualDesktop.h"
 #import <ColorSync/ColorSync.h>
 #import <objc/runtime.h>
+#include <dlfcn.h>
 #include <math.h>
 
 // These protocols describe only the private methods we use. Check their ABI
@@ -56,18 +57,100 @@ static id FBFailure(NSError **error, NSString *message) {
     return nil;
 }
 
-// A stable identity, independent of any physical monitor or third-party app.
-enum { FBVendor = 0x4642, FBProduct = 0x1080, FBSerial = 1, FBWidth = 1920, FBHeight = 1080 };
+// WindowServer restores the whole display set *inside* applySettings, before
+// the client can issue a transaction. Isolate non-default output formats from
+// legacy sets saved without a link description. Both identities are stable.
+enum { FBVendor = 0x4642, FBProduct = 0x1080, FBSerial = 1, FBLinkSerial = 2,
+       FBWidth = 1920, FBHeight = 1080 };
 
 BOOL FBDesktopIsOwned(CGDirectDisplayID screen) {
-    return screen && CGDisplayIsOnline(screen) == 1 && CGDisplayVendorNumber(screen) == FBVendor &&
-        CGDisplayModelNumber(screen) == FBProduct && CGDisplaySerialNumber(screen) == FBSerial;
+    if (!screen || !CGDisplayIsOnline(screen) || CGDisplayVendorNumber(screen) != FBVendor ||
+        CGDisplayModelNumber(screen) != FBProduct) return NO;
+    uint32_t serial = CGDisplaySerialNumber(screen);
+    return serial == FBSerial || serial == FBLinkSerial;
 }
 
 BOOL FBDesktopIsExtended(CGDirectDisplayID screen) {
     return FBDesktopIsOwned(screen) && CGDisplayIsActive(screen) && !CGDisplayIsMain(screen) &&
         !CGDisplayIsInMirrorSet(screen) && !CGDisplayIsInHWMirrorSet(screen) &&
         CGDisplayMirrorsDisplay(screen) == kCGNullDirectDisplay;
+}
+
+// A single Quartz mode can have several physical link formats. Restoring
+// the same 4K60 mode with a different range or encoding power-cycles HDMI.
+// These optional SkyLight functions are absent on some OS versions. Reject
+// unknown results instead of deriving a wire format from a color profile.
+typedef struct {
+    CGError (*count)(CGDirectDisplayID, int32_t, int32_t *);
+    CGError (*list)(CGDirectDisplayID, int32_t, FBOutputFormat *, int32_t *, int32_t *);
+    CGError (*stage)(CGDisplayConfigRef, CGDirectDisplayID, FBOutputFormat);
+} FBOutputFunctions;
+_Static_assert(sizeof(FBOutputFormat) == 16, "Output link layout");
+
+static const FBOutputFunctions *FBOutputAPI(void) {
+    static FBOutputFunctions api;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        void *lib = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight",
+                           RTLD_LOCAL | RTLD_LAZY);
+        if (!lib) return;
+        api.count = dlsym(lib, "SLSGetDisplayOutputModeCount");
+        api.list = dlsym(lib, "SLSGetDisplayOutputModeLinkDescriptions");
+        api.stage = dlsym(lib, "SLSConfigureDisplayOutputMode");
+    });
+    return api.count && api.list && api.stage ? &api : NULL;
+}
+
+static BOOL FBEqualFormat(FBOutputFormat lhs, FBOutputFormat rhs) {
+    return lhs.bitDepth == rhs.bitDepth && lhs.range == rhs.range &&
+           lhs.transfer == rhs.transfer && lhs.encoding == rhs.encoding;
+}
+
+static BOOL FBQueryOutput(CGDirectDisplayID display, int32_t mode, FBOutputChoice *choice,
+                          const FBOutputFormat *desired) {
+    if (!display || !choice || mode < 0 || !CGDisplayIsOnline(display) || !CGDisplayIsActive(display) ||
+        CGDisplayIsBuiltin(display) || CGDisplayIsInMirrorSet(display) ||
+        CGDisplayIsInHWMirrorSet(display) || CGDisplayMirrorsDisplay(display) ||
+        FBDesktopIsOwned(display)) return NO;
+    const FBOutputFunctions *api = FBOutputAPI();
+    if (!api) return NO;
+    CGDisplayModeRef current = CGDisplayCopyDisplayMode(display);
+    if (!current) return NO;
+    BOOL match = CGDisplayModeGetIODisplayModeID(current) == mode;
+    CGDisplayModeRelease(current);
+    if (!match) return NO;
+    enum { capacity = 64 };
+    FBOutputFormat formats[capacity] = {0};
+    int32_t count = 0, selected = -1;
+    if (api->count(display, mode, &count) != kCGErrorSuccess || count < 2 || count > capacity)
+        return NO;
+    int32_t slots = count;
+    if (api->list(display, mode, formats, &slots, &selected) != kCGErrorSuccess ||
+        slots != count || selected < 0 || selected >= slots) return NO;
+    BOOL supported = !desired;
+    for (int32_t i = 0; i < slots; ++i) {
+        FBOutputFormat value = formats[i];
+        if ((value.bitDepth != 8 && value.bitDepth != 10 && value.bitDepth != 12 &&
+             value.bitDepth != 16) || value.range > 1 || value.encoding > 3 || value.transfer > 3)
+            return NO;
+        if (desired && FBEqualFormat(value, *desired)) supported = YES;
+    }
+    choice->active = formats[selected];
+    choice->isDefault = FBEqualFormat(formats[0], choice->active);
+    return supported;
+}
+
+BOOL FBReadOutputChoice(CGDirectDisplayID display, int32_t mode, FBOutputChoice *choice) {
+    return FBQueryOutput(display, mode, choice, NULL);
+}
+
+BOOL FBStageOutputChoice(CGDisplayConfigRef config, CGDirectDisplayID display, int32_t mode,
+                         FBOutputFormat expected, FBOutputFormat desired) {
+    FBOutputChoice actual;
+    if (!config || expected.transfer != desired.transfer ||
+        !FBQueryOutput(display, mode, &actual, &desired) ||
+        !FBEqualFormat(actual.active, expected)) return NO;
+    return FBOutputAPI()->stage(config, display, desired) == kCGErrorSuccess;
 }
 
 CGDirectDisplayID FBDesktopSourceID(CGDirectDisplayID screen) {
@@ -137,6 +220,11 @@ BOOL FBProfileIsActive(CGDirectDisplayID screen, NSURL *url) {
 }
 
 - (nullable instancetype)initWithRefreshRate:(double)hz hiDPI:(BOOL)hiDPI error:(NSError **)error {
+    return [self initWithRefreshRate:hz hiDPI:hiDPI preserveExternalFormat:NO error:error];
+}
+
+- (nullable instancetype)initWithRefreshRate:(double)hz hiDPI:(BOOL)hiDPI
+                      preserveExternalFormat:(BOOL)preserve error:(NSError **)error {
     self = [super init];
     if (!self) return nil;
     if (!isfinite(hz) || hz < 1 || hz > 120)
@@ -161,7 +249,7 @@ BOOL FBProfileIsActive(CGDirectDisplayID screen, NSURL *url) {
         [descriptor setQueue:dispatch_get_main_queue()];
         [descriptor setVendorID:FBVendor];
         [descriptor setProductID:FBProduct];
-        [descriptor setSerialNum:FBSerial];
+        [descriptor setSerialNum:preserve ? FBLinkSerial : FBSerial];
         [descriptor setMaxPixelsWide:FBWidth];
         [descriptor setMaxPixelsHigh:FBHeight];
         // The capacity is always 1920 x 1080 *pixels*. A 2x mode is

@@ -4,29 +4,16 @@ import SwiftUI
 /// background nor the selected source depends on the key-window appearance.
 struct Panel: View {
     static let width: CGFloat = 354
-    static let tipKey = "hasSeenMenuBarTip"
-    @AppStorage(Panel.tipKey) private var tipSeen = false
     @ObservedObject private var language = LanguageSettings.shared
+    @ObservedObject var presentation: PanelPresentation
     @ObservedObject var controller: Controller
     @ObservedObject var color: DisplayColor
     var close: () -> Void
     let quit: () -> Void
-    private enum Page {
-        case main, color, languages, menuBar
-
-        var title: String {
-            switch self {
-            case .main: return "映桥"
-            case .color: return "色彩设置"
-            case .languages: return "语言"
-            case .menuBar: return "全屏菜单栏"
-            }
-        }
-    }
-    @State private var page: Page = .main
     @State private var showingOptions = false
 
-    init(controller: Controller, close: @escaping () -> Void, quit: @escaping () -> Void) {
+    init(controller: Controller, presentation: PanelPresentation, close: @escaping () -> Void, quit: @escaping () -> Void) {
+        self.presentation = presentation
         self.controller = controller
         self.color = controller.color
         self.close = close
@@ -41,9 +28,10 @@ struct Panel: View {
         dark ? Color(red: 0.147, green: 0.153, blue: 0.17) : Color(red: 0.965, green: 0.97, blue: 0.98)
     }
     private var subtitle: String {
-        switch page {
+        switch presentation.page {
         case .color: return L10n.text("映桥输出 · 1920 × 1080 SDR")
         case .menuBar: return "macOS"
+        case .resolveHelp: return "DaVinci Resolve"
         default: return controller.device.isEmpty ? L10n.text("未连接上屏卡") : controller.device
         }
     }
@@ -52,14 +40,22 @@ struct Panel: View {
     var body: some View {
         VStack(spacing: 12) {
             header
-            switch page {
+            switch presentation.page {
+            case .resolveHelp:
+                switchingGuide
+                HStack {
+                    Spacer()
+                    Button(L10n.text("完成")) { presentation.page = .main }
+                    .buttonStyle(PanelGlassButton(prominent: true))
+                    .keyboardShortcut(.defaultAction).fixedSize()
+                }
             case .menuBar:
-                MenuBarOptions(muted: muted) { page = .main }
+                MenuBarOptions(muted: muted) { presentation.page = .main }
             case .languages:
                 languageChoices
             case .color:
                 ColorOptions(color: color, ink: ink, muted: muted, openDisplays: controller.openDisplays,
-                             finish: { page = .main })
+                             finish: { presentation.page = .main })
             case .main:
                 ModeSelector(controller: controller, source: controller.selectedSource, transitioning: transitioning)
                     .frame(maxWidth: .infinity)
@@ -73,7 +69,7 @@ struct Panel: View {
                         .accessibilityLabel(controller.signal?.detail ?? controller.signalTitle)
                         .help(controller.signal.map { $0.detail + "\n" + $0.note } ?? L10n.text("输出时显示上屏卡状态。"))
                     Spacer(minLength: 2)
-                    Button { page = .color } label: {
+                    Button { presentation.page = .color } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "circle.hexagongrid.fill")
                                 .symbolRenderingMode(.multicolor)
@@ -88,12 +84,16 @@ struct Panel: View {
                     Spacer(minLength: 2)
                     rateMenu
                 }
-                if !tipSeen { menuBarTip }
+                if presentation.showTip && !controller.keepDesktop {
+                    Divider()
+                    firstRunTip
+                }
             }
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 14)
         .frame(width: Self.width)
+        .frame(maxHeight: presentation.limit)
         .foregroundStyle(ink)
         .fixedSize(horizontal: false, vertical: true)
         .background {
@@ -119,7 +119,7 @@ struct Panel: View {
                 .resizable().interpolation(.high).frame(width: 34, height: 34)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(L10n.text(page.title)).font(.system(size: 15, weight: .semibold))
+                Text(L10n.text(presentation.page.rawValue)).font(.system(size: 15, weight: .semibold))
                 Text(subtitle)
                     .font(.system(size: 11.5)).foregroundStyle(muted)
                     .lineLimit(1).minimumScaleFactor(0.9)
@@ -148,21 +148,78 @@ struct Panel: View {
         }
     }
 
-    private var menuBarTip: some View {
-        VStack(spacing: 10) {
+    // Both actions acknowledge the tip. Only the dedicated settings command
+    // below ever changes the output preference.
+    private var firstRunTip: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 6) {
+                Image(systemName: "display.2").foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+                Text(L10n.text("切换时保留扩展屏"))
+                    .font(.system(size: 13, weight: .semibold))
+                Spacer(minLength: 4)
+                Text(L10n.text("可选")).font(.system(size: 11))
+                    .foregroundStyle(muted).fixedSize()
+            }
+            Text(L10n.text("在达芬奇和桌面之间切换时，可保留窗口位置，减少外屏闪黑。需要时再从「…」开启。"))
+                .foregroundStyle(muted)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Spacer(minLength: 0)
+                Button(L10n.text("暂不开启"), action: presentation.dismissTip)
+                Button(L10n.text("查看用法"), action: presentation.openGuide)
+            }
+            .buttonStyle(PanelGlassButton())
             Divider()
-            HStack(alignment: .top, spacing: 9) {
-                Image(systemName: "menubar.arrow.up.rectangle")
-                    .font(.system(size: 17)).foregroundStyle(.secondary).accessibilityHidden(true)
-                Text(L10n.text("关闭窗口后，映桥仍在菜单栏运行。点击菜单栏图标可重新打开，拖动窗口顶部可移动窗口。"))
-                    .font(.system(size: 12)).foregroundStyle(muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Button(L10n.text("知道了")) { tipSeen = true }
-                    .font(.system(size: 12, weight: .medium))
-                    .buttonStyle(PanelGlassButton()).fixedSize()
+            Label(L10n.text("关闭后，点菜单栏图标可重新打开映桥。"), systemImage: "menubar.arrow.up.rectangle")
+                .font(.system(size: 11.5)).foregroundStyle(muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .help(L10n.text("关闭窗口后，映桥仍在菜单栏运行。点击菜单栏图标可重新打开，拖动窗口顶部可移动窗口。"))
+        }
+        .font(.system(size: 12))
+    }
+
+    private var switchingGuide: some View {
+        ViewThatFits(in: .vertical) {
+            guideContent
+            ScrollView {
+                guideContent.padding(.trailing, 8)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .layoutPriority(-1)
+    }
+
+    private var guideContent: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.text("切到达芬奇时保留扩展屏和窗口位置，减少外屏闪黑。鼠标和窗口仍可移入隐藏的桌面。"))
+            guideStep(1, title: "DaVinci Resolve") {
+                Text(L10n.text("偏好设置 › 系统 › 视频和音频I/O"))
+                    .fontWeight(.medium).foregroundStyle(ink)
+                Text(L10n.text("勾选「%@」并保存。切到其他应用即释放上屏卡。",
+                               L10n.text("若Resolve处于空闲状态，停止从视频I/O卡输出图像")))
+            }
+            guideStep(2, title: L10n.text("映桥")) {
+                Text(L10n.text("在「…」中开启「%@」，再点一次「%@」。切到达芬奇看项目画面，离开后，上屏卡空闲时会自动恢复桌面。",
+                               L10n.text("切换时保留扩展屏"), L10n.text("扩展屏")))
             }
         }
+        .font(.system(size: 12))
+        .foregroundStyle(muted)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func guideStep(_ number: Int, title: String, @ViewBuilder text: () -> some View) -> some View {
+        HStack(alignment: .top, spacing: 7) {
+            Image(systemName: "\(number).circle.fill")
+                .foregroundStyle(Color.accentColor).font(.system(size: 15, weight: .medium))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).fontWeight(.semibold).foregroundStyle(ink)
+                text()
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // Keep language selection in the panel. Output statistics can update
@@ -178,7 +235,7 @@ struct Panel: View {
             }
             HStack {
                 Spacer()
-                Button(L10n.text("完成")) { page = .main }
+                Button(L10n.text("完成")) { presentation.page = .main }
                     .buttonStyle(PanelGlassButton(prominent: true))
                     .keyboardShortcut(.defaultAction)
             }
@@ -218,16 +275,20 @@ struct Panel: View {
         menu.command(L10n.text("随达芬奇启动和退出自动切换"), checked: auto) {
             controller.setAutomatic(!auto)
         }
+        let keep = controller.keepDesktop
+        menu.command(L10n.text("切换时保留扩展屏"), checked: keep) {
+            presentation.dismissTip()
+            controller.setKeepDesktop(!keep)
+        }.toolTip = L10n.text("减少切换时的闪黑。未显示扩展屏时，指针和窗口仍可移入。")
+        menu.command(L10n.text("达芬奇切换指南") + "…", symbol: "questionmark.circle") {
+            presentation.openGuide()
+        }.toolTip = L10n.text("要在项目打开时切换到扩展屏或镜像，请在达芬奇中打开以下设置。")
         menu.addItem(.separator())
-        menu.command(L10n.text("色彩设置") + "…", symbol: "paintpalette", key: ",") { page = .color }
+        menu.command(L10n.text("色彩设置") + "…", symbol: "paintpalette", key: ",") { presentation.page = .color }
         menu.command(L10n.text("优先低延迟") + " · " + L10n.text("出现黑帧时请关闭"), checked: low) {
             controller.setLowLatency(!low)
         }.toolTip = L10n.text("50 fps 及以上减少一帧缓冲。画质不变，高负载下可能出现卡顿。")
-        let keep = controller.keepDesktop
-        menu.command(L10n.text("切换时保留扩展屏"), checked: keep) {
-            controller.setKeepDesktop(!keep)
-        }.toolTip = L10n.text("减少切换时的闪黑。未显示扩展屏时，指针和窗口仍可移入。")
-        menu.command(L10n.text("全屏菜单栏") + "…", symbol: "menubar.rectangle") { page = .menuBar }
+        menu.command(L10n.text("全屏菜单栏") + "…", symbol: "menubar.rectangle") { presentation.page = .menuBar }
         menu.command(L10n.text("扩展屏 HiDPI（960 × 540）"), checked: hiDPI,
                      enabled: !transitioning && controller.selectedSource != .mirror) {
             controller.setHiDPI(!hiDPI)
@@ -239,7 +300,7 @@ struct Panel: View {
             if controller.isTesting == testing { controller.toggleTest() }
         }
         menu.addItem(.separator())
-        menu.command(L10n.text("语言…"), symbol: "globe") { page = .languages }
+        menu.command(L10n.text("语言…"), symbol: "globe") { presentation.page = .languages }
         menu.command(L10n.text("排列显示器…"), symbol: "display.2", run: controller.openDisplays)
         menu.command(L10n.text("刷新设备状态"), symbol: "arrow.clockwise", key: "r",
                      enabled: !transitioning, run: controller.refresh)
@@ -252,7 +313,7 @@ struct Panel: View {
 
     private var rateMenu: some View {
         Menu {
-            ForEach([60.0, 59.94, 50.0, 30.0, 24.0], id: \.self) { rate in
+            ForEach(OutputPreferences.rates, id: \.self) { rate in
                 Toggle("1080p" + rateNumber(rate), isOn: Binding(
                     get: { controller.fps == rate },
                     set: { if $0 { controller.setFPS(rate) } }
@@ -301,6 +362,10 @@ struct Panel: View {
                         .font(.system(size: 11.5).monospacedDigit())
                         .foregroundStyle(muted)
                         .help(controller.rateHelp)
+                } else if controller.waitingForExtension {
+                    Button(L10n.text("取消"), action: controller.cancelWaitingOutput)
+                        .buttonStyle(PanelGlassButton()).fixedSize()
+                        .accessibilityLabel(L10n.text("取消等待扩展屏"))
                 }
             }
             if let message = controller.clockError, controller.phase == .running {
@@ -312,7 +377,7 @@ struct Panel: View {
                     Text(waiting).font(.system(size: 12, weight: .medium))
                         .lineLimit(2).truncationMode(.middle).help(waiting)
                     Spacer(minLength: 0)
-                    Button(L10n.text("取消"), action: controller.cancelWaitingMirror)
+                    Button(L10n.text("取消"), action: controller.cancelWaitingOutput)
                         .buttonStyle(PanelGlassButton()).fixedSize()
                         .accessibilityLabel(L10n.text("取消等待镜像"))
                 }
@@ -321,6 +386,10 @@ struct Panel: View {
                 Text(L10n.status(controller.detail))
                     .font(.system(size: 12)).foregroundStyle(muted)
                     .fixedSize(horizontal: false, vertical: true)
+                if controller.phase == .busy && (controller.waitingForExtension || controller.waitingMirror != nil) {
+                    Button(L10n.text("达芬奇切换指南") + "…", action: presentation.openGuide)
+                        .buttonStyle(PanelGlassButton())
+                }
                 if controller.phase == .permission && !controller.hasPermission {
                     Button(L10n.text("设置屏幕录制权限…"), action: controller.requestPermission)
                         .buttonStyle(.glassProminent)
@@ -452,6 +521,7 @@ struct PanelGlass: ViewModifier {
             content.background(.primary.opacity(0.12), in: Capsule())
         } else {
             content
+                .background { GlassReflection() }
                 .glassEffect(.regular.interactive(), in: .capsule)
                 .overlay(Capsule().strokeBorder(
                     LinearGradient(colors: [.white.opacity(hovering || held ? 0.90 : 0.55),

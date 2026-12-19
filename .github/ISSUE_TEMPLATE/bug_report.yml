@@ -24,6 +24,7 @@ body:
         - Extend / 扩展屏
         - Mirror / 镜像
         - Resolve / 达芬奇
+        - Keep extended desktop between modes / 切换时保留扩展屏
         - Automatic switching / 随达芬奇启动和退出自动切换
         - Test pattern / 测试图
         - No output or unrelated / 未输出或与模式无关

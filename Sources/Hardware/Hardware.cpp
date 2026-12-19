@@ -362,6 +362,9 @@ struct Completions final : IDeckLinkVideoOutputCallback {
     Timing timings[maxDepth] = {};
     bool preroll[maxDepth] = {};
     bool free[maxDepth] = {};
+    // A spare/retired slot can be neither available to the writer nor
+    // owned by the driver. Track only actual submissions during shutdown.
+    std::array<bool,maxDepth> inFlight{};
     bool stopping = false, stopped = false;
 
     HRESULT QueryInterface(REFIID iid, LPVOID* result) override {
@@ -392,6 +395,7 @@ struct Completions final : IDeckLinkVideoOutputCallback {
         }
         for (int i=0;i<maxDepth;++i) {
             if (frame==frames[i]) {
+                inFlight[i]=false;
                 if (result==bmdOutputFrameDropped && preroll[i]) ++counters->prerollDropped;
                 if (result==bmdOutputFrameCompleted || result==bmdOutputFrameDisplayedLate)
                     counters->latency.record(timings[i],done);
@@ -409,6 +413,18 @@ struct Completions final : IDeckLinkVideoOutputCallback {
         timing.schedule=uptimeSeconds();
         timings[index]=timing;
         preroll[index]=beforeStart;
+        // ScheduleVideoFrame may invoke a callback before it returns.
+        inFlight[index]=true;
+    }
+    void rejected(int index) {
+        std::lock_guard<std::mutex> guard(mutex);
+        inFlight[index]=false;
+    }
+    bool waitForDrain(std::chrono::milliseconds budget) {
+        std::unique_lock<std::mutex> guard(mutex);
+        return changed.wait_for(guard,budget,[this] {
+            return stopped && std::none_of(inFlight.begin(),inFlight.end(),[](bool held){ return held; });
+        });
     }
     void activateSpare(int index) {
         std::lock_guard<std::mutex> guard(mutex);
@@ -644,7 +660,7 @@ struct Playback : Device {
                 previousLate=late;
                 previousLost=lost;
             }
-        }
+        } else callback->rejected(index);
         return hr;
     }
     void run() {
@@ -763,10 +779,10 @@ struct Playback : Device {
         if (playing) {
             BMDTimeValue actual=0;
             stop=output->StopScheduledPlayback(0,&actual,scale);
-            if (stop==S_OK) {
-                std::unique_lock<std::mutex> guard(callback->mutex);
-                callback->changed.wait_for(guard,std::chrono::milliseconds(75),[this]{return callback->stopped;});
-            }
+            // Desktop Video can report playback stopped with the final
+            // frame still buffered. Keep its completion callback attached
+            // until the last frame returns, within the same timeout.
+            if (stop==S_OK) callback->waitForDrain(std::chrono::milliseconds(75));
         }
         if (attached) detach=output->SetScheduledFrameCompletionCallback(nullptr);
         auto hr=output->DisableVideoOutput();

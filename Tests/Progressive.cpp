@@ -158,6 +158,55 @@ struct Frame final : IDeckLinkMutableVideoFrame {
     HRESULT SetTimecodeUserBits(BMDTimecodeFormat,BMDTimecodeUserBits) override { return E_NOTIMPL; }
 };
 
+// Exercise the actual shutdown path without a device. The stop notification
+// can precede the last flush. An unrelated, rejected slot must not block it.
+void releaseAfterTail() {
+    struct HandoffOutput final : Output {
+        Completions* callback=nullptr;
+        IDeckLinkVideoFrame* last=nullptr;
+        std::thread tail;
+        bool detached=false, disabled=false;
+        HRESULT ScheduleVideoFrame(IDeckLinkVideoFrame* frame,BMDTimeValue,BMDTimeValue,BMDTimeScale) override {
+            if (last) return E_FAIL;
+            last=frame;
+            return S_OK;
+        }
+        HRESULT StopScheduledPlayback(BMDTimeValue,BMDTimeValue*,BMDTimeScale) override {
+            callback->ScheduledPlaybackHasStopped();
+            tail=std::thread([this] {
+                std::this_thread::sleep_for(std::chrono::milliseconds(3));
+                callback->ScheduledFrameCompleted(last,bmdOutputFrameFlushed);
+            });
+            return S_OK;
+        }
+        HRESULT SetScheduledFrameCompletionCallback(IDeckLinkVideoOutputCallback* next) override {
+            assert(!next && callback->waitForDrain(std::chrono::milliseconds(0)));
+            detached=true;
+            return S_OK;
+        }
+        HRESULT DisableVideoOutput() override {
+            assert(detached && !disabled);
+            disabled=true;
+            return S_OK;
+        }
+    } output;
+    Frame frames[2];
+    Playback p(60,false);
+    p.output.p=&output;
+    output.callback=p.callback.p;
+    for (int i=0;i<2;++i) {
+        p.callback->frames[i]=&frames[i];
+        p.slots[i].frame.p=&frames[i];
+        p.slots[i].version=p.version;
+    }
+    if (p.enqueue(0)!=S_OK || p.enqueue(1)!=E_FAIL) std::abort();
+    p.enabled=p.attached=p.playing=true;
+    if (p.shutdown()!=S_OK || !output.disabled || p.shutdown()!=S_OK) std::abort();
+    output.tail.join();
+    assert(p.callback->counters->flushed==1 && !p.callback->counters->failure);
+    std::puts("PASS driver receives one disable after the final flush, including a rejected submission");
+}
+
 struct ScheduledOutput final : Output {
     std::mutex mutex;
     std::deque<IDeckLinkVideoFrame*> pending;
@@ -402,6 +451,7 @@ void liveReadback() {
 int main() {
     assert(!fbReadOutput().verified && fbReadOutput().result==FBSignalMismatch);
     liveReadback();
+    releaseAfterTail();
     for (int rate : {24,30,50,5994,60}) {
         batchedCompletions(rate);
         lowHeadroom(rate);

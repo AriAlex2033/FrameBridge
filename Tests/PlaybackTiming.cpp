@@ -145,6 +145,44 @@ struct Frame final : IDeckLinkVideoFrame {
     HRESULT GetAncillaryData(IDeckLinkVideoFrameAncillary**) override { return E_NOTIMPL; }
 };
 
+void checkShutdownDrain() {
+    using namespace std::chrono_literals;
+    Frame frames[maxDepth];
+    for (bool stopFirst : {false,true}) {
+        Completions callback;
+        for (int i=0;i<maxDepth;++i) callback.frames[i]=&frames[i];
+        // One dropped preroll, one submission rejected by the driver,
+        // one unallocated spare, and one tail frame still in flight.
+        callback.stamp(0,{},true);
+        callback.stamp(1,{});
+        callback.stamp(2,{});
+        callback.rejected(2);
+        callback.ScheduledFrameCompleted(&frames[0],bmdOutputFrameDropped);
+        callback.stopping=true;
+        auto tail=[&]{callback.ScheduledFrameCompleted(&frames[1],bmdOutputFrameFlushed);};
+        auto stopped=[&]{callback.ScheduledPlaybackHasStopped();};
+        if (stopFirst) stopped(); else tail();
+        check(!callback.waitForDrain(0ms),"neither stop nor tail alone releases the device");
+        if (stopFirst) tail(); else stopped();
+        check(callback.waitForDrain(0ms),"stop and tail in either order complete shutdown");
+        check(callback.counters->flushed==1 && callback.counters->prerollDropped==1,
+              "flushed and dropped frames both return their slots");
+    }
+    Completions lost;
+    lost.stopping=true;
+    lost.frames[0]=&frames[0];
+    lost.stamp(0,{});
+    lost.ScheduledPlaybackHasStopped();
+    check(!lost.waitForDrain(2ms),"a missing driver callback must not hang shutdown");
+    std::thread late([&]{
+        std::this_thread::sleep_for(3ms);
+        lost.ScheduledFrameCompleted(&frames[0],bmdOutputFrameDisplayedLate);
+    });
+    check(lost.waitForDrain(500ms),"delayed final callback wakes the shutdown waiter");
+    late.join();
+    puts("PASS stopped before/after tail, rejected submission, delayed flush and bounded shutdown");
+}
+
 void checkHandoff() {
     Playback output(30,false);
     check(output.initializePixels()==S_OK,"conversion setup");
@@ -240,6 +278,7 @@ int main() {
     checkDepth();
     checkNormalPreroll();
     checkDistribution();
+    checkShutdownDrain();
     checkHandoff();
     std::puts("PASS adaptive/fixed depth, four-slot startup, live preference and recovery, host PTS, simulated completion, drop/repeat/reset, stages and percentiles");
 }

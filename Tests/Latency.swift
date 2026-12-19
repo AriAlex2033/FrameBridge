@@ -34,8 +34,7 @@ private func online() throws -> Set<CGDirectDisplayID> {
 }
 
 private func isBridge(_ id: CGDirectDisplayID) -> Bool {
-    CGDisplayVendorNumber(id) == 0x4642 && CGDisplayModelNumber(id) == 0x1080 &&
-        CGDisplaySerialNumber(id) == 1
+    FBDesktopIsOwned(id)
 }
 
 // Closed by default, including during startup, between rounds, and at teardown.

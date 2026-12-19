@@ -1,6 +1,53 @@
 import SwiftUI
 import QuartzCore
 
+/// SwiftUI flattens the system glass when a panel isn't key, even with
+/// materialActiveAppearance set to .active. Restore the missing edge light
+/// behind the labels, without changing focus, geometry or the native effect.
+struct GlassReflection: View {
+    enum Style { case control, lens }
+    var style: Style = .control
+    @Environment(\.appearsActive) private var active
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if !active {
+            Capsule()
+                .fill(LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom))
+                .overlay {
+                    Capsule().strokeBorder(
+                        LinearGradient(colors: [.white.opacity(style == .lens ? 0.42 : 0.21),
+                                                .clear, .white.opacity(style == .lens ? 0.30 : 0.16)],
+                                       startPoint: .top, endPoint: .bottom), lineWidth: 0.6)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var stops: [Gradient.Stop] {
+        switch style {
+        case .lens:
+            return [
+                .init(color: .cyan.opacity(0.90), location: 0),
+                .init(color: Color(red: 0.15, green: 0.56, blue: 1), location: 0.10),
+                .init(color: Color(red: 0.08, green: 0.49, blue: 1), location: 0.5),
+                .init(color: Color(red: 0.05, green: 0.45, blue: 0.99), location: 0.86),
+                .init(color: .cyan.opacity(0.68), location: 1)
+            ]
+        case .control:
+            let dark = scheme == .dark
+            return [
+                .init(color: .white.opacity(dark ? 0.12 : 0.26), location: 0),
+                .init(color: .white.opacity(dark ? 0.022 : 0.47), location: 0.13),
+                .init(color: .white.opacity(dark ? 0.014 : 0.63), location: 0.48),
+                .init(color: .white.opacity(dark ? 0.028 : 0.72), location: 0.85),
+                .init(color: .white.opacity(dark ? 0.115 : 0.39), location: 1)
+            ]
+        }
+    }
+}
+
 /// The frame-rate menu plays these directly in SwiftUI. The header uses
 /// the same timeline on a layer so it can finish inside NSMenu's tracking loop.
 struct GlassPulse: Keyframes {
@@ -143,6 +190,7 @@ struct HeaderGlass: NSViewRepresentable {
             } else {
                 Color.clear
                     .glassEffect(.regular, in: .circle)
+                    .overlay { GlassReflection() }
                     .overlay(rim(0.55, 0.25, width: 0.75))
             }
         }

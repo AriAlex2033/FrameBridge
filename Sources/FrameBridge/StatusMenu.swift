@@ -37,7 +37,7 @@ import AppKit
     }
 
     enum Selection { case extended, mirror, resolve }
-    enum Action { case open, extend, resolve, automatic, lowLatency, cancelMirror, quit }
+    enum Action { case open, extend, resolve, automatic, lowLatency, cancelWaiting, quit }
 
     struct Source {
         let name: String
@@ -60,7 +60,8 @@ import AppKit
     }
 
     static func make(selection: Selection?, automatic: Bool, lowLatency: Bool, transitioning: Bool,
-                     mirrors: NSMenu, waitingMirror: String? = nil, perform: @escaping (Action) -> Void) -> NSMenu {
+                     mirrors: NSMenu, waitingMirror: String? = nil, waitingForExtension: Bool = false,
+                     perform: @escaping (Action) -> Void) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.command(L10n.text("打开面板"), symbol: "macwindow") { perform(.open) }
@@ -73,7 +74,9 @@ import AppKit
         mirror.state = selection == .mirror ? .on : .off
         mirror.isEnabled = !transitioning
         if waitingMirror != nil {
-            menu.command(L10n.text("取消等待镜像"), symbol: "xmark.circle") { perform(.cancelMirror) }
+            menu.command(L10n.text("取消等待镜像"), symbol: "xmark.circle") { perform(.cancelWaiting) }
+        } else if waitingForExtension {
+            menu.command(L10n.text("取消等待扩展屏"), symbol: "xmark.circle") { perform(.cancelWaiting) }
         }
         menu.command(L10n.text("达芬奇"), symbol: "film", checked: selection == .resolve,
                      enabled: !transitioning) { perform(.resolve) }
