@@ -51,7 +51,7 @@ if [[ "$mode" == --stapled ]]; then
     spctl --assess --type execute --verbose "$app"
 fi
 cmp Info.plist "$app/Contents/Info.plist"
-xcrun lipo -verify_arch arm64 "$app/Contents/MacOS/FrameBridge"
+xcrun lipo "$app/Contents/MacOS/FrameBridge" -verify_arch arm64
 cmp "$dir/validate/$name/$name 安装与使用.txt" Docs/安装与使用.txt
 for f in LICENSE NOTICE.md; do cmp "$dir/validate/$name/$f" "$f"; done
 diff -rq -x '*.pdf' -x '*.icns' -x .DS_Store Resources "$app/Contents/Resources"

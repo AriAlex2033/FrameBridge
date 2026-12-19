@@ -5,7 +5,7 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 xcrun swift build -c release --product FrameBridge
 bin="$(xcrun swift build -c release --show-bin-path)"
 # Release filenames declare arm64. Fail before touching any existing output.
-xcrun lipo -verify_arch arm64 "$bin/FrameBridge"
+xcrun lipo "$bin/FrameBridge" -verify_arch arm64
 dest="$PWD/Releases"
 mkdir -p "$dest"
 staging="$(mktemp -d "$PWD/.build/bundle.XXXXXXXX")"
