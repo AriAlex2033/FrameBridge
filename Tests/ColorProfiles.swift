@@ -153,7 +153,7 @@ private func readMatrix(_ data: Data, _ spec: ProfileSpec) throws -> Matrix {
 
 // Verify the system actually applies the TRC. A structurally valid profile may
 // still trigger a platform-specific substitute curve in ColorSync.
-private func checkTransform(_ data: Data, _ spec: ProfileSpec, _ rgb: Matrix) throws -> Double {
+private func convertToXYZ(_ data: Data) throws -> [Float] {
     guard let cg = CGColorSpace(iccData:data as CFData), cg.model == .rgb, cg.numberOfComponents == 3,
           let input = ColorSyncProfileCreate(data as CFData,nil)?.takeRetainedValue(),
           let output = ColorSyncProfileCreateWithName(kColorSyncGenericXYZProfile.takeUnretainedValue())?.takeRetainedValue()
@@ -176,10 +176,52 @@ private func checkTransform(_ data: Data, _ spec: ProfileSpec, _ rgb: Matrix) th
     let row = samples.count * MemoryLayout<Float>.stride
     try check(ColorSyncTransformConvert(t,probes.count,1,&result,kColorSync32BitFloat,0,row,
                                         &samples,kColorSync32BitFloat,0,row,nil), "transform failed")
+    return result
+}
+
+// Independent control. CoreGraphics writes its own calibrated RGB profile,
+// using the same D50 colorants but no FrameBridge ICC tag or curve code.
+private func calibratedControl(_ rgb: Matrix, _ gamma: Double) throws -> [Float] {
+    let white = [d50.x, d50.y, d50.z].map { CGFloat($0) }
+    let matrix = (0..<3).flatMap { col in (0..<3).map { row in CGFloat(rgb[col][row]) } }
+    let powers = [CGFloat](repeating: CGFloat(gamma), count: 3)
+    guard let space = CGColorSpace(calibratedRGBWhitePoint: white, blackPoint: nil,
+                                   gamma: powers, matrix: matrix),
+          let bytes = space.copyICCData() as Data? else { throw Failure("cannot create calibrated control") }
+    return try convertToXYZ(bytes)
+}
+
+private func checkTransform(_ data: Data, _ spec: ProfileSpec, _ rgb: Matrix) throws -> Double {
+    let result = try convertToXYZ(data)
+    // macOS 26 ColorSync can linearize the toe of a pure power function.
+    // Compare to Apple's own equivalent ICC conversion in that case, while
+    // readMatrix / checkTRC always validate the exact serialized transfer.
+    let os26 = ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26
+    let power = Double(spec.gamma.rawValue)
+    let control = try power.map { try calibratedControl(rgb, $0) }
     for (i,p) in probes.enumerated() {
         let c = V(Double(result[3*i]),Double(result[3*i+1]),Double(result[3*i+2]))
         let l = V(referenceLinear(p.x,spec.gamma),referenceLinear(p.y,spec.gamma),referenceLinear(p.z,spec.gamma))
-        try near(c, rgb * l, 4*unit, "ColorSync XYZ at \(p)")
+        if let control {
+            let apple = V(Double(control[3*i]), Double(control[3*i+1]), Double(control[3*i+2]))
+            // CoreGraphics can round negative colorants one fixed-point unit
+            // toward zero. Compare every probe, including saturated primaries.
+            try near(c, apple, 2*unit, "ColorSync vs calibrated RGB at \(p)")
+        }
+        let expected = rgb * l
+        if os26, control != nil, (0..<3).contains(where: { p[$0] > 0 && p[$0] < 0.18 }) {
+            // Only the shadows use the independent platform reference. For
+            // mixed samples retain the power check on every brighter channel.
+            let linear = rgb.inverse * c
+            for k in 0..<3 where p[k] >= 0.18 {
+                try check(abs(linear[k] - l[k]) <= 4*unit, "ColorSync channel \(k) at \(p)")
+            }
+            if spec == ProfileSpec(), abs(c.y - expected.y) > 4*unit {
+                print("ColorSync shadow response", p, c, "power curve", expected)
+            }
+        } else {
+            try near(c, expected, 4*unit, "ColorSync XYZ at \(p)")
+        }
     }
     return Double(result[3 * gray.firstIndex(of: 0.5)! + 1])
 }
