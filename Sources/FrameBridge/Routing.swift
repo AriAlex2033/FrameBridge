@@ -84,6 +84,11 @@ struct DesktopHandoff {
     private var retried = false
     private var clearSince: Double?
 
+    // Xcode 26 makes the synthesized initializer private with this state.
+    init(editor: Int32) {
+        self.editor = editor
+    }
+
     mutating func receivedFrame() { frameReady = true }
 
     mutating func needsActivation(front: Int32?) -> Bool {

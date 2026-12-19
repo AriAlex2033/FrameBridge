@@ -5,7 +5,7 @@
 
 # FrameBridge user guide
 
-**Version 1.0.13** · [One-page quick start (PDF)](https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.13-en.pdf) · [Project home](../README.md) · [First picture](#get-your-first-picture) · [Display modes](#choose-a-display-mode) · [Troubleshooting](#troubleshooting)
+**Version 1.0.14** · [One-page quick start (PDF)](https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.14-en.pdf) · [Project home](../README.md) · [First picture](#get-your-first-picture) · [Display modes](#choose-a-display-mode) · [Troubleshooting](#troubleshooting)
 
 Use an UltraStudio Monitor 3G as a second Mac desktop, show an existing display on a monitor, or give DaVinci Resolve exclusive use of the device. For a first test, you can send color bars without sharing any part of your desktop.
 
@@ -17,16 +17,16 @@ You need a Mac with Apple silicon running macOS 26 or later, Blackmagic Desktop 
 
 1. Install [Blackmagic Desktop Video](https://www.blackmagicdesign.com/support/family/capture-and-playback). Connect the Mac to the UltraStudio with a Thunderbolt cable, then connect the UltraStudio to the monitor with SDI or HDMI. Select that input on the monitor.
 2. Open **Desktop Video Setup** and check that it lists the UltraStudio Monitor 3G. Close any other application using its video output before testing.
-3. [Download FrameBridge 1.0.13 for Mac](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip). The app in this ZIP is signed with Developer ID and notarized by Apple.
+3. [Download FrameBridge 1.0.14 for Mac](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.14/FrameBridge-1.0.14-macOS-arm64.zip). The app in this ZIP is signed with Developer ID and notarized by Apple.
 4. Quit any older copy of FrameBridge. Unzip the download, drag **映桥.app** to **Applications**, then open it there. Finder may show the localized name **FrameBridge**. If macOS cannot verify the developer, stop and check that you downloaded the official app package.
 
 <details>
 <summary>Optional · Verify the ZIP with SHA-256</summary>
 
-Download the [checksum file](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip.sha256) and save it beside the ZIP. Open Terminal in that folder and run the command below. Look for `OK`. If verification fails, stop and download both files again before installing.
+Download the [checksum file](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.14/FrameBridge-1.0.14-macOS-arm64.zip.sha256) and save it beside the ZIP. Open Terminal in that folder and run the command below. Look for `OK`. If verification fails, stop and download both files again before installing.
 
 ```sh
-shasum -a 256 -c FrameBridge-1.0.13-macOS-arm64.zip.sha256
+shasum -a 256 -c FrameBridge-1.0.14-macOS-arm64.zip.sha256
 ```
 
 </details>

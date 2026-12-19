@@ -7,12 +7,12 @@
 
 <p align="center"><strong>用 UltraStudio Monitor 3G 扩展或镜像 Mac 桌面。可以一键切回达芬奇，也可以让监视器跟着前台应用切换。</strong></p>
 
-<p align="center"><a href="https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip"><img src="Docs/Images/download-zh.svg" width="352" alt="下载映桥 1.0.13 Mac 版"></a></p>
+<p align="center"><a href="https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.14/FrameBridge-1.0.14-macOS-arm64.zip"><img src="Docs/Images/download-zh.svg" width="352" alt="下载映桥 1.0.14 Mac 版"></a></p>
 
-<p align="center"><a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.13-zh.pdf"><strong>快速上手 · 单页 PDF</strong></a>　·　<a href="https://arialex2033.github.io/FrameBridge/?lang=zh">中文介绍页</a>　·　<a href="#映桥完整使用指南">完整教程</a></p>
+<p align="center"><a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.14-zh.pdf"><strong>快速上手 · 单页 PDF</strong></a>　·　<a href="https://arialex2033.github.io/FrameBridge/?lang=zh">中文介绍页</a>　·　<a href="#映桥完整使用指南">完整教程</a></p>
 
 <p align="center">
-  <a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.13-zh.pdf"><img src="Docs/site/FrameBridge-1.0.13-zh.png" width="780" alt="用雷雳线连接上屏卡，接好监视器，安装映桥，检查测试图，再选扩展屏并允许屏幕录制。"></a>
+  <a href="https://arialex2033.github.io/FrameBridge/FrameBridge-1.0.14-zh.pdf"><img src="Docs/site/FrameBridge-1.0.14-zh.png" width="780" alt="用雷雳线连接上屏卡，接好监视器，安装映桥，检查测试图，再选扩展屏并允许屏幕录制。"></a>
 </p>
 
 ## 映桥完整使用指南
@@ -25,16 +25,16 @@
 
 使用 Apple 芯片 Mac 和 macOS 26 或更高版本。用雷雳线连接 UltraStudio Monitor 3G，另一端通过 SDI 或 HDMI 连接监视器。安装 [Blackmagic Desktop Video](https://www.blackmagicdesign.com/support/family/capture-and-playback)，在 Desktop Video Setup 中确认设备可见。请先确认上屏卡没有用于直播或录制。
 
-下载 [Mac 安装包](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip)。1.0.13 正式包使用 Developer ID 签名并通过 Apple 公证。解压安装包，将「映桥.app」拖入「应用程序」。
+下载 [Mac 安装包](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.14/FrameBridge-1.0.14-macOS-arm64.zip)。1.0.14 正式包使用 Developer ID 签名并通过 Apple 公证。解压安装包，将「映桥.app」拖入「应用程序」。
 
 <details>
 <summary>可选 · 校验安装包的 SHA-256</summary>
 
-下载[配套校验文件](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.13/FrameBridge-1.0.13-macOS-arm64.zip.sha256)，与 ZIP 放在同一文件夹。若两份文件都在「下载」，可在终端运行下面的命令。看到文件名后显示 `OK` 即表示校验通过。校验失败时请停止安装，重新下载同一版本的两个文件。
+下载[配套校验文件](https://github.com/AriAlex2033/FrameBridge/releases/download/v1.0.14/FrameBridge-1.0.14-macOS-arm64.zip.sha256)，与 ZIP 放在同一文件夹。若两份文件都在「下载」，可在终端运行下面的命令。看到文件名后显示 `OK` 即表示校验通过。校验失败时请停止安装，重新下载同一版本的两个文件。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c FrameBridge-1.0.13-macOS-arm64.zip.sha256
+shasum -a 256 -c FrameBridge-1.0.14-macOS-arm64.zip.sha256
 ```
 
 </details>
@@ -129,6 +129,6 @@ shasum -a 256 -c FrameBridge-1.0.13-macOS-arm64.zip.sha256
 
 <!-- /guide:zh -->
 
-[独立阅读](Docs/使用指南.md) · [构建与验证](Docs/使用指南.md#构建与验证) · [更新说明](https://github.com/AriAlex2033/FrameBridge/releases/tag/v1.0.13) · [隐私](Docs/PRIVACY.md) · [反馈问题](https://github.com/AriAlex2033/FrameBridge/issues/new/choose) · [贡献指南](.github/CONTRIBUTING.md) · [报告安全问题](.github/SECURITY.md)
+[独立阅读](Docs/使用指南.md) · [构建与验证](Docs/使用指南.md#构建与验证) · [更新说明](https://github.com/AriAlex2033/FrameBridge/releases/tag/v1.0.14) · [隐私](Docs/PRIVACY.md) · [反馈问题](https://github.com/AriAlex2033/FrameBridge/issues/new/choose) · [贡献指南](.github/CONTRIBUTING.md) · [报告安全问题](.github/SECURITY.md)
 
 [版本记录](Docs/CHANGELOG.md) · [开源许可](LICENSE) · [第三方声明](NOTICE.md) · [作者](https://github.com/AriAlex2033)
